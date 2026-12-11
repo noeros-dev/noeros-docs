@@ -18,12 +18,10 @@ Repositories, as they exist today:
 | Repository | Local path | Purpose |
 | --- | --- | --- |
 | `z1` | `~/Documents/z1-projects/z1` | the editor (VS Code 1.143.17502) |
-| `noeros-sdk` | `~/Desktop/noeros/noeros-sdk` | the agent engine: graph runtime, CLI, server, canvas |
-| `noeros-cli` | `~/Desktop/noeros/noeros-cli` | the interactive terminal agent, `chat.ts` |
-| `noeros-tool-sdk` | `~/Desktop/noeros/noeros-tool-sdk` | tool authoring, installation and QuickJS runtime |
-| `noeros-tools` | `~/Desktop/noeros/noeros-tools` | the concrete tools: `com.z1.tools` |
+| `noeros` | `consolidated/noeros` | terminal agent in `cli/`, graph runtime and Canvas in `noeros/` |
+| `noeros-tool-sdk` | `consolidated/noeros-tool-sdk` | tool authoring, installation and QuickJS runtime |
+| `noeros-tools` | `consolidated/noeros-tools` | core tools in `core/`, web module in `web/module/` |
 | `noeros-theme` | `~/Desktop/noeros/noeros-theme` | the colour themes |
-| `noeros-web` | `~/Desktop/noeros/noeros-web` | the public web search and fetch module, `com.z1.web` |
 | `noeros-providers` | `~/Desktop/noeros/noeros-providers` | provider definitions |
 
 The editor is built from `z1`. The engine is a separate process or library
@@ -51,11 +49,11 @@ What is done:
   clipboard images and window screenshots on Windows. `browser.use` starts an
   isolated Playwright browser for the current conversation. `/reboot` reopens
   the saved session when available. See the [terminal guide](docs/commands.md#terminal-agent-noeros-cli).
-- **Tools** ships `com.z1.tools@0.5.4` as one worker-mode tools service.
+- **Tools** ships `com.z1.tools@0.5.5` as one worker-mode tools service.
   It provides filesystem operations, shell, background tasks, Git, images,
   planning and `social.search` for public sources. See the [manifest](https://github.com/ayzitix/z1-tools/blob/defcee2/manifest.json)
   and [tool reference](https://github.com/ayzitix/z1-tools/blob/defcee2/README.md).
-- **Web tools** ships `com.z1.web@0.4.1` for public web fetch, Stack Exchange
+- **Web tools** ships `com.z1.web@0.4.2` for public web fetch, Stack Exchange
   search, and GitHub issue search. The CLI uses Phrona for general web search. See the [web module](https://github.com/ayzitix/z1-web/blob/e56aad0/module/index.js).
 - **Subagents** run and are reviewed: a parent can delegate to a child agent
   with a narrowed tool grant, and children run **in the background by default**

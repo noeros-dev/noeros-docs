@@ -11,17 +11,12 @@ The earlier VS Code editor and theme have their own build instructions.
 
 | Repository | What it is | Stack |
 | --- | --- | --- |
-| [z1](https://github.com/ayzitix/z1) | the editor — VS Code 1.143.1 source with z1 branding | TypeScript, Node 24, gulp |
-| [noeros-sdk](https://github.com/ayzitix/z1-sdk) | the agent engine — a node-graph runtime, CLI, server and canvas | TypeScript, Node 24.9+, pnpm 11 |
-| [noeros-cli](https://github.com/ayzitix/z1-cli) | interactive terminal agent with skills, sessions, images, an isolated browser and subagents | TypeScript, Node 24.9+ |
-| [noeros-tools](https://github.com/ayzitix/z1-tools) | `com.z1.tools` module for filesystem, social search, shell, background tasks, Git and plans | JavaScript |
-| [noeros-web](https://github.com/ayzitix/z1-web) | `com.z1.web` module for public web search and page fetching | JavaScript |
+| `noeros` | the terminal agent, graph SDK, server and Canvas | TypeScript, Node 24.9+, pnpm |
+| `noeros-tools` | `core/` for filesystem, shell, plans, Git and social search, and `web/module/` for public page fetch and specialized search | JavaScript |
+| `noeros-docs` | documentation for the agent, SDK and tools | Markdown |
 | `noeros-tool-sdk` | author, build and run custom tools in QuickJS | TypeScript, Node 20+ |
-| `noeros-providers` | provider definitions and project config installer | TypeScript, Node 22.18+ |
-| `noeros-theme` | the colour themes, shipped alone so they can be installed anywhere | JSON only |
 
-The editor integration of `noeros-sdk` is planned. The canvas is currently a
-standalone app.
+Canvas is a standalone app in Noeros. Legacy and provider sources remain local.
 
 This repository holds the documentation for all of them. It is written for
 someone who has just cloned a repository and needs to know what to type, and
@@ -54,18 +49,17 @@ for an agent that needs to continue the work without rediscovering it.
 Run these commands from the directory containing the Noeros checkouts.
 
 ```bash
-pnpm --dir noeros-sdk install --frozen-lockfile
-pnpm --dir noeros-sdk build
+pnpm --dir noeros install --frozen-lockfile
+pnpm --dir noeros build
 
 npm --prefix noeros-tool-sdk ci
 npm --prefix noeros-tool-sdk run build
-npm --prefix noeros-cli ci
 
-./noeros-cli/noeros --help
-./noeros-cli/noeros tool --help
+./noeros/cli/noeros --help
+./noeros/cli/noeros tool --help
 ```
 
-On Windows use `noeros-cli\noeros.cmd`. To add a provider, run
+On Windows use `noeros\noeros.cmd`. To add a provider, run
 `node /path/to/noeros-providers/scripts/install-providers.ts --only openai`
 from the project directory. It updates `noeros.config.json` or an existing
 `z1.config.json`.

@@ -1,11 +1,11 @@
-# noeros-sdk
+# Noeros SDK
 
 The agent engine behind Noeros. It is a journaled **node-graph runtime**, not a chat
 loop: a model call, a tool call, filesystem access, the prompt and the agent
 loop itself are nodes with declared inputs and outputs. A workflow is
 assembled, not prompted.
 
-The active SDK workspace is `noeros/`. See `NOTICE.md` in the repository for
+The SDK is under `noeros/` inside the combined repository. The terminal agent is under `cli/`. See `NOTICE.md` in the repository for
 DeepSeek Harness provenance and the code removed from the standalone SDK.
 
 ## Layout

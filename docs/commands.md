@@ -3,14 +3,14 @@
 Every command here was read from the repository it belongs to. Times are
 estimates from the shape of the task, not measurements.
 
-- [Agent engine (`noeros-sdk`)](#agent-engine-noeros-sdk)
+- [Agent engine (`noeros-sdk`)](#agent-engine)
 - [Terminal agent (`noeros-cli`)](#terminal-agent-noeros-cli)
 - [Editor (`z1`)](#editor-z1)
 - [Theme (`noeros-theme`)](#theme-noeros-theme)
 
 ---
 
-## Agent engine (`noeros-sdk`)
+## Agent engine
 
 ### Requirements
 
@@ -47,8 +47,8 @@ execute.
 
 ### Commands
 
-All commands are run from the `noeros-sdk` repository root as `pnpm noeros <command>`.
-The wrapper is `tsx noeros/apps/cli/src/bin.ts`.
+All commands are run from the Noeros repository root as `pnpm noeros <command>`.
+The root launcher delegates SDK commands to `noeros/apps/cli/src/bin.ts`.
 
 | Command | What it does | Output |
 | --- | --- | --- |
@@ -167,8 +167,8 @@ Run from the workspace you want the agent to use. These examples assume
 ```
 
 ```bash
-../noeros-cli/noeros
-../noeros-cli/noeros --help
+../noeros/cli/noeros
+../noeros/cli/noeros --help
 ```
 
 [Terminal launcher and provider setup](https://github.com/ayzitix/z1-cli/blob/6a1775b/README.md#requirements)
