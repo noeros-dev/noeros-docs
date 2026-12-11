@@ -41,7 +41,7 @@ telemetry level defaults to `none`, the crash reporter defaults to disabled, and
 `product.json` carries no telemetry or update endpoint. A third-party extension
 can still send its own telemetry, and that cannot be fixed by configuration.
 
-## Agent engine (noeros-sdk)
+## Agent engine
 
 **`pnpm noeros` does not run where you think it does.**
 `pnpm` runs a workspace script with the package root as `process.cwd()`, so a
@@ -178,7 +178,7 @@ last entries leaves a shorter chain that verifies from genesis. The file's lengt
 is part of the trust boundary; "audit passes" does not mean "nothing was
 removed". See [hardening.md](hardening.md#module-audit-chain).
 
-**Do not run `git status --ignored` in `noeros-sdk`.**
+**Do not run `git status --ignored` in the Noeros repository.**
 It walks `node_modules`, hits long Windows paths, and holds `.git/index.lock`
 for minutes — it has already blocked a commit once. `git status --porcelain` is
 the one to use.

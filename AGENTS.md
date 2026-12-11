@@ -13,23 +13,16 @@ file and knows what is true, what is decided and what is off limits.
 Noeros is a terminal agent with a journaled graph runtime and a separate Tool SDK.
 The earlier VS Code editor sits outside the current agent migration.
 
-Repositories, as they exist today:
+The four active checkouts live side by side:
 
-| Repository | Local path | Purpose |
-| --- | --- | --- |
-| `z1` | `~/Documents/z1-projects/z1` | the editor (VS Code 1.143.17502) |
-| `noeros` | `consolidated/noeros` | terminal agent in `cli/`, graph runtime and Canvas in `noeros/` |
-| `noeros-tool-sdk` | `consolidated/noeros-tool-sdk` | tool authoring, installation and QuickJS runtime |
-| `noeros-tools` | `consolidated/noeros-tools` | core tools in `core/`, web module in `web/module/` |
-| `noeros-theme` | `~/Desktop/noeros/noeros-theme` | the colour themes |
-| `noeros-providers` | `~/Desktop/noeros/noeros-providers` | provider definitions |
+| Repository | Purpose |
+| --- | --- |
+| `noeros` | terminal agent in `cli/`, SDK and Canvas in `noeros/` |
+| `noeros-tools` | core module in `core/`, web module in `web/module/` |
+| `noeros-docs` | operator and engineering guides |
+| `noeros-tool-sdk` | custom tool authoring, approval and QuickJS runtime |
 
-The editor is built from `z1`. The engine is a separate process or library
-from `noeros-sdk`. The standalone theme ships from `noeros-theme`. The earlier editor has
-its own vendored copy at `extensions/theme-defaults`.
-
-The editor repository was called `z1-app` in earlier notes and paths in this
-documentation may still say so. The directory and `package.json` name is `z1`.
+The legacy editor, providers and theme have separate local checkouts.
 
 ## State
 
@@ -44,11 +37,11 @@ What is done:
   with worker services, a JSON-RPC server, a canvas and a CLI. The SDK builds
   under `noeros/` with `pnpm build` from the repository root. See the [SDK layout](docs/sdk.md#layout)
   and [test notes](docs/engineering.md#testing-strategy).
-- **Terminal agent** (`noeros-cli`) uses the tools module, loads enabled skills
+- **Terminal agent** (`cli/` in Noeros) uses the tools module, loads enabled skills
   automatically, stores transcripts in `.noeros/transcripts/`, and supports
   clipboard images and window screenshots on Windows. `browser.use` starts an
-  isolated Playwright browser for the current conversation. `/reboot` reopens
-  the saved session when available. See the [terminal guide](docs/commands.md#terminal-agent-noeros-cli).
+  isolated BrowserOS Neo session with a persistent workspace profile on Windows x64. `/reboot` reopens
+  the saved session when available. See the [terminal guide](docs/commands.md#terminal-agent).
 - **Tools** ships `com.z1.tools@0.5.5` as one worker-mode tools service.
   It provides filesystem operations, shell, background tasks, Git, images,
   planning and `social.search` for public sources. See the [manifest](https://github.com/ayzitix/z1-tools/blob/defcee2/manifest.json)
@@ -88,27 +81,28 @@ default dark theme. `z1 Dark` was dropped.
 These are not preferences. They are what the project has decided, mostly after
 getting it wrong once.
 
-### The engine is noeros-sdk
+### One engine in the Noeros repository
 
-`noeros-sdk` is the active agent engine. Do not reintroduce an older runtime or
-build a second one beside it. The editor integration targets `noeros-sdk` only.
+The active engine is in `noeros/packages/`, and the terminal console is in
+`cli/` of the same repository. The launcher dispatches graph and module
+commands to `noeros/apps/cli/`.
 
 ### No concrete tools in the SDK
 
 Tools live in `noeros-tools`, a separate repository. The SDK owns the tools service
 contract, the module capability broker and the worker adapters — not `read`,
-`write`, `shell` or `git` implementations. Adding one to `noeros-sdk` is a design
+`write`, `shell` or `git` implementations. Adding one to the SDK is a design
 change, not a feature.
 
 ### Verify the SDK workspace
 
-Use `pnpm build` and `pnpm test` from `noeros-sdk`. The build covers the
+Use `pnpm build` and `pnpm test` from the Noeros repository root. The build covers the
 packages in `noeros/`. See the SDK notices for inherited provenance.
 
 ### Commit frequently
 
 Small commits at working boundaries, not one commit at the end of a session.
-`noeros-sdk` moves in milestones; each task ends with a review of the diff and the
+Noeros moves in milestones; each task ends with a review of the diff and the
 checks, and the lead commits. Uncommitted work is work the next agent has to
 rediscover.
 
@@ -138,7 +132,7 @@ produced them.
 ### Only change what you were asked to change
 
 Editing the theme means editing `z1-theme`. Editing the editor means editing
-`z1`. Editing the engine means editing `noeros-sdk`. A theme cannot fix a widget
+`z1`. Editing the engine means editing the Noeros repository. A theme cannot fix a widget
 drawn by the editor, and an editor CSS patch is not a theme change.
 
 ### Facts over guesses
@@ -164,55 +158,22 @@ unknown, write that it is unknown. Do not fill gaps with plausible details.
 
 ## Where things live
 
-```
-z1/
-  src/vs/                     editor, workbench, platform
-  src/vs/workbench/browser/parts/editor/z1Landing.ts      landing screen
-  src/vs/workbench/browser/parts/editor/z1Watermark.ts    empty-editor mark
-  extensions/theme-defaults/themes/z1-*.json              built-in themes
-  extensions/icons-carbon/                                default product icons
-  branding/                   source assets
-  product.json                identity, URLs, gallery
-  z1-build.sh                 the whole build
-
-noeros-sdk/
-  noeros/packages/node, graph, runtime    the kernel: contract, document, executor
-  noeros/packages/nodes                   core, flow, llm, tool, prompt nodes
-  noeros/packages/prompt                  sections, role presets, stacking, hashing
-  noeros/packages/skills, session         skill discovery and filesystem transcripts
-  noeros/packages/journal                 SQLite journal, forks, blobs
-  noeros/packages/memory, agent           branch context; the agent loop as a graph
-  noeros/packages/subagent                child agents: grant, run, budget, result
-  noeros/packages/module, node-host       modules, grants, worker sandbox
-  noeros/packages/provider, template, bootstrap   providers, templates, one runtime
-  noeros/packages/protocol, server        JSON-RPC over WebSocket; headless server
-  noeros/apps/cli, canvas                 the `z1` command and the React Flow canvas
-  noeros/SPEC.md, noeros/TASKS.md             contract and milestone board
-
-noeros-cli/
-  chat.ts                     the interactive agent: REPL, commands, pickers
-  skills.ts, images.ts, reboot.ts    skill context, image handling, restart
-  browser.ts, windows-browser.ps1    Playwright session and Windows window resizing
-  transcript.ts                     viewport-width transcript rows and incremental rendering
-  agents.ts, agents-view.ts   the subagent registry and its rows
-  subagent-host.ts            the host adapter between the SDK and the registry
-  chat-canvas.ts              pure composer layout and caret geometry
-  exit-policy.ts, once-policy.ts, agents-command.ts   testable pure decisions
-  tests/*.test.mts            one file per behaviour, run with tsx
+```text
+noeros/
+  cli/                    terminal UI, browser, Phrona adapter, and CLI tests
+  noeros/packages/        graph runtime, journal, sessions, checkpoints and hosts
+  noeros/apps/cli/        SDK command dispatcher
+  noeros/apps/canvas/     graph editor and run inspector
 
 noeros-tools/
-  index.js, lib/*.js          the `tools` service: fs, search, shell, git
-  manifest.json               declares services, nodes and capabilities
+  core/                   com.z1.tools, including its manifest and tests
+  web/module/             com.z1.web, including its manifest and worker code
+  web/test/               web module tests
 
-noeros-theme/
-  themes/noeros-ocean.json        light: white surfaces, black accents
-  themes/noeros-default.json      dark
-  themes/noeros-soft.json         dark, lighter
-  script/check-colors.ts      the only gate vsce does not provide
-  script/make-images.py       palette cards, generated from the JSON
+noeros-tool-sdk/
+  src/creator/            proposal, review, build and install flow
+  src/runtime/            QuickJS sandbox and broker
 ```
-
----
 
 ## Handing over
 
@@ -246,7 +207,7 @@ Summarised here, detailed in [docs/gotchas.md](docs/gotchas.md):
   only.
 - A theme cannot color the watermark, the space behind modern panels, or window
   buttons. Those are editor CSS, not theme keys.
-- **Never run `git status --ignored`** in `noeros-sdk`. It walks `node_modules`, hits
+- **Never run `git status --ignored`** in `noeros`. It walks `node_modules`, hits
   long paths, and holds `.git/index.lock` for minutes; it has already blocked a
   commit. Use `git status --porcelain`.
 - **On Windows a `process.kill` can lie.** SIGTERM to a detached child is often

@@ -13,31 +13,22 @@ held only by review, the text says so. Failure contracts added by the hardening 
 
 | Repository | Owns | Must never contain |
 | --- | --- | --- |
-| `z1` | the editor: VS Code source, branding, built-in themes | engine code, agent tools |
-| `noeros-sdk` | the engine: runtime, journal, modules, host, server, CLI, canvas | concrete tools |
-| `noeros-cli` | the terminal agent: REPL, commands, isolated browser, subagent registry | engine semantics |
-| `noeros-tools` | `com.z1.tools`: filesystem, shell, Git, background tasks and social search | engine or host code |
-| `noeros-web` | `com.z1.web`: public web search and page fetching | terminal rendering |
-| `z1-theme` | colour themes, shipped standalone | editor logic |
+| `noeros` | terminal in `cli/`, SDK in `noeros/`, server and Canvas | concrete module implementations |
+| `noeros-tools` | `core/` for `com.z1.tools` and `web/module/` for `com.z1.web` | terminal rendering and graph execution |
+| `noeros-tool-sdk` | custom tool authoring, approval records and QuickJS execution | provider integration |
+| `noeros-docs` | build, operator and engineering documentation | runtime code |
 
-Three boundaries carry the architecture:
-
-- **Tools stay out of the SDK.** `noeros-sdk` declares the `ToolService` interface
-  (`noeros/packages/runtime/src/types.ts`), gates dispatch (`withToolGate`,
-  `noeros/packages/runtime/src/tool-gate.ts`) and brokers `ctx.process.run`
-  (`noeros/packages/node-host/src/process-run.ts`). It ships no `read` or `git`. This one is held by
-  review, not by a test: nothing fails if a tool implementation appears under `z1/`. `AGENTS.md`
-  calls it a design change, not a feature.
-- **The engine stays a separate process from the editor.** `z1` currently has no client; when it
-  gets one it starts `noeros-sdk` (CLI or server) rather than linking the runtime into the workbench.
-  The canvas is a browser app in the SDK repository, served by `noeros studio`.
-- **One engine.** `noeros-sdk` is the only runtime; `z1-legacy` exists as history.
+The SDK declares `ToolService` in `noeros/packages/runtime/src/types.ts`.
+The capability broker in `noeros/packages/node-host/` runs approved worker
+services. General web search runs through Phrona in `cli/phrona-search.ts`.
+The web module supplies page fetch and specialized searches. The legacy
+editor and provider definitions remain in separate local checkouts.
 
 ## Process and execution model
 
 | Process | Entry point | Owns |
 | --- | --- | --- |
-| CLI `z1` | `noeros/apps/cli/src/bin.ts` → `runCli` | journal handle, run cache, worker children |
+| terminal launcher | `cli/noeros.mjs` → `cli/chat.ts` or `noeros/apps/cli/src/bin.ts` | interactive chat or delegated SDK commands |
 | runtime | `createRuntime` (`bootstrap/src/runtime.ts`) | registry, services, module host |
 | module worker | `lib/worker.js` (see below) | its module's code; nothing else is reachable |
 | host services | `noeros/packages/node-host/src/services.ts` | approved trusted modules, in-process |
@@ -67,7 +58,8 @@ multiple processes, never from one graph.
 | CLI turn logs | `.noeros/logs/`, `Z1_LOG_DIR` | diagnostic files |
 | window and browser captures | `.noeros/screenshots/` | PNG files |
 | managed background task output | `.noeros/bg/<task-id>/out.log` | retained task log |
-| isolated browser profile | Playwright context for the current CLI conversation | discarded on browser close or conversation change |
+| main browser profile | `.noeros/browser/profile/` | retained across browser and CLI restarts |
+| custom tools and drafts | `.noeros/tools/` and `.noeros/proposals/` | durable |
 | per-run cache | `RunContext.cache`, a `Map` (`executor.ts`) | the `runGraph` call |
 | pending approvals (server) | `approvals` map, memory | until decided or dropped |
 | run busy status (server) | `runs` map, memory | mirrored to `runs.status` |
@@ -603,5 +595,5 @@ reproduce the run.
 - **Docs move with behaviour.** A new constant, error string or refusal belongs in the docs in the
   same change; a claim without a file citation does not belong here at all.
 - **Verify, then report.** Read output, not exit codes; for UI claims, look at pixels.
-- **Upstream stays untouched.** `noeros-sdk` is a fork: new code goes in `z1/`, and the upstream
-  10-gate build must stay green.
+- **Build the workspace.** Run `pnpm build` from the Noeros repository root and
+  test the affected SDK or CLI workspace.

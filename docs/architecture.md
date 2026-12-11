@@ -1,57 +1,24 @@
 # Architecture
 
-One editor, one engine, one theme. The engine is a graph runtime; the editor is
-its client (planned).
+The `noeros` repository contains the terminal agent, SDK, server and Canvas.
+The `noeros-tools` repository contains the two installable worker modules.
+Custom tool authoring and the QuickJS runtime live in `noeros-tool-sdk`.
 
-```
-┌──────────────────────────────────────────────────────────┐
-│ z1 — the editor                                          │
-│   VS Code 1.143.1 source + z1 branding                   │
-│   extensions/theme-defaults  ← the theme                 │
-│                                                          │
-│   ┌────────────────────────────────────────────────────┐ │
-│   │ starts the engine (planned: CLI or in-process)     │ │
-│   └───────────────────────┬────────────────────────────┘ │
-└───────────────────────────┼──────────────────────────────┘
-                            │ CLI · JSON-RPC over WebSocket
-                            ▼
-┌──────────────────────────────────────────────────────────┐
-│ noeros-sdk — the agent engine                                │
-│                                                          │
-│   apps/cli        noeros run/tree/fork/module/serve/studio    │
-│   apps/canvas     React Flow graph editor                │
-│   packages/server JSON-RPC over WebSocket, run control   │
-│   packages/protocol method map, events, transport        │
-│                          │                               │
-│                          ▼                               │
-│   ┌────────────────────────────────────────────────────┐ │
-│   │ graph engine                                       │ │
-│   │   @noeros/node      node contract, ports, autonomy      │ │
-│   │   @noeros/graph     document, validation, digest        │ │
-│   │   @noeros/runtime   executor: dataflow + flow           │ │
-│   │   @noeros/nodes     core, flow, llm, tool, prompt       │ │
-│   │   @noeros/agent     the agent loop as a graph           │ │
-│   └───────┬───────────────────┬───────────────┬────────┘ │
-│           │                   │               │          │
-│           ▼                   ▼               ▼          │
-│   @noeros/journal          @noeros/memory       @noeros/module       │
-│   SQLite runs,         branch-tree      manifests,       │
-│   forks, blobs         context          grants, audit    │
-│                                              │           │
-│                                              ▼           │
-│                                     @noeros/node-host        │
-│                                     child process,       │
-│                                     capability broker    │
-└──────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-┌──────────────────────────────────────────────────────────┐
-│ noeros-tools — the `com.z1.tools` module                     │
-│   fs, search, shell and git behind one `tools` service   │
-└──────────────────────────────────────────────────────────┘
+```text
+noeros/cli/noeros.mjs
+  ├─ interactive chat (cli/chat.ts) and Phrona search
+  └─ SDK commands (noeros/apps/cli/src/bin.ts)
+       └─ graph runtime (noeros/packages)
+            ├─ journal, checkpoints and session context
+            ├─ module host and capability broker
+            │    ├─ noeros-tools/core          com.z1.tools
+            │    └─ noeros-tools/web/module    com.z1.web
+            └─ installed tools via noeros-tool-sdk (QuickJS)
+
+noeros studio ── JSON-RPC/WebSocket ── Canvas
 ```
 
-## Editor
+## Legacy editor
 
 `z1` is the VS Code source tree at 1.143.1 with VSCodium's build patches and
 z1's branding. The application is compiled from `src/`, not wrapped.
@@ -77,7 +44,7 @@ theme loads.
 The editor does not start the engine yet: no panel, no process manager, no
 client. That is the next piece of work.
 
-## Agent engine (`noeros-sdk`)
+## Agent engine
 
 The engine is a standalone node-graph runtime in the `noeros/` workspace.
 The `@noeros/*` packages compose the provider, tool and session boundaries.

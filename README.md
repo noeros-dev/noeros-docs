@@ -26,12 +26,11 @@ for an agent that needs to continue the work without rediscovering it.
 
 - **[docs/commands.md](docs/commands.md)** — every command, with requirements
   and expected output. Start here if you want to build or run.
-- **[Terminal agent guide](docs/commands.md#terminal-agent-noeros-cli)** — launch
-  Z1, add skills, send images, and use the isolated browser or public search.
+- **[Terminal agent guide](docs/commands.md#terminal-agent)** — launch
+  Noeros, add skills, send images, and use the isolated browser or public search.
 - **[AGENTS.md](AGENTS.md)** — the ground rules: what is done, what is not, what
   not to touch, and how to hand work to the next person or agent.
-- **[docs/architecture.md](docs/architecture.md)** — how the editor, the engine
-  and the theme fit together.
+- **[docs/architecture.md](docs/architecture.md)** — how the terminal, runtime, and tools fit together.
 - **[docs/sdk.md](docs/sdk.md)** — the engine in depth: nodes, graphs, journal,
   memory, modules, providers, protocol and canvas.
 - **[docs/engineering.md](docs/engineering.md)** — the engineering handbook: who
@@ -59,22 +58,28 @@ npm --prefix noeros-tool-sdk run build
 ./noeros/cli/noeros tool --help
 ```
 
-On Windows use `noeros\noeros.cmd`. To add a provider, run
-`node /path/to/noeros-providers/scripts/install-providers.ts --only openai`
-from the project directory. It updates `noeros.config.json` or an existing
-`z1.config.json`.
+On Windows, use `noeros\noeros.cmd` in place of `./noeros/cli/noeros`.
+Once the launcher is on `PATH`, install the modules from the directory
+containing the four checkouts:
 
-The module IDs `com.z1.tools`, `com.z1.web` and `com.z1.providers` keep existing
-installations compatible. See the [editor](docs/editor.md) and [theme](docs/theme.md)
-guides for the earlier editor setup.
+```sh
+noeros module propose ./noeros-tools/core
+noeros module approve com.z1.tools@0.5.5
+noeros module propose ./noeros-tools/web/module
+noeros module approve com.z1.web@0.4.2
+```
 
-## Status
+Phrona provides general web search. Build it with `/web build` or
+`pnpm --dir noeros build:phrona`. The web module adds public page fetch,
+Stack Exchange search, and GitHub issue search.
 
-The editor builds and ships the themes. The SDK runs the agent loop with a
-mock model or a live OpenAI-compatible provider. The terminal agent uses the
-tools module, loads project and personal skills automatically, and can send
-clipboard images and window captures on Windows. Editor integration is
-planned. See [project status](AGENTS.md#state).
+The updated module versions preserve the original module IDs. Project state
+lives under `.noeros/`; see the terminal guide for [state and migration](docs/commands.md#local-state).
+The provider checkout remains local and can write `noeros.config.json` from
+the workspace with `node /path/to/noeros-providers/scripts/install-providers.ts --only openai`.
+
+The [legacy editor](docs/editor.md) and [theme](docs/theme.md) have separate
+reference guides.
 
 ## License
 

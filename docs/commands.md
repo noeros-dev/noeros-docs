@@ -3,9 +3,9 @@
 Every command here was read from the repository it belongs to. Times are
 estimates from the shape of the task, not measurements.
 
-- [Agent engine (`noeros-sdk`)](#agent-engine)
-- [Terminal agent (`noeros-cli`)](#terminal-agent-noeros-cli)
-- [Editor (`z1`)](#editor-z1)
+- [Agent engine](#agent-engine)
+- [Terminal agent](#terminal-agent)
+- [Editor (`z1`)](#legacy-editor-z1)
 - [Theme (`noeros-theme`)](#theme-noeros-theme)
 
 ---
@@ -143,35 +143,29 @@ The journal is a SQLite file; `sqlite3 .noeros/runs.db '.tables'` shows `runs`,
 
 ---
 
-## Terminal agent (`noeros-cli`)
+## Terminal agent
 
-The interactive agent: a REPL over the same engine, in your current directory.
-Unlike the `pnpm noeros` commands above, it is a normal terminal program, not a
-one-shot graph run.
+The interactive console is in `cli/` and uses the SDK built from the same
+Noeros checkout. Install the workspace dependencies and run `pnpm build` from
+the repository root.
 
-### Requirements
-
-Use Node 24.9+ and a built `noeros-sdk` checkout beside `noeros-cli`. The launchers use
-`tsx` from the SDK checkout. Set `Z1_SDK_REPO` if the SDK lives elsewhere and
-configure the selected provider's API key in the environment. The defaults
-use `RIVER_API_KEY` for River or `OPENAI_API_KEY` when you select OpenAI.
-
-### Commands
-
-Run from the workspace you want the agent to use. These examples assume
-`noeros-cli` is a sibling of that workspace. Use `z1` if its launcher is on `PATH`.
+Run `pnpm noeros` from the repository root. To run in a different workspace,
+invoke the launcher from that workspace. The examples assume the Noeros
+checkout is a sibling directory.
 
 ```powershell
-& '..\noeros-cli\z1.cmd'
-& '..\noeros-cli\z1.cmd' --once 'Summarise this repo'
+& '..\noeros\noeros.cmd'
+& '..\noeros\noeros.cmd' --once 'Summarise this repo'
 ```
 
-```bash
+```sh
 ../noeros/cli/noeros
 ../noeros/cli/noeros --help
 ```
 
-[Terminal launcher and provider setup](https://github.com/ayzitix/z1-cli/blob/6a1775b/README.md#requirements)
+For a live model, configure the selected provider's API key, such as
+`RIVER_API_KEY` or `OPENAI_API_KEY`. Use `NOEROS_SDK_REPO` to point the
+launcher to a separate SDK build when developing the runtime.
 
 | Flag | Meaning |
 | --- | --- |
@@ -180,6 +174,20 @@ Run from the workspace you want the agent to use. These examples assume
 | `--once "<prompt>"` | answer one prompt, print it, exit |
 | `--image <file>` | attach a local image to a `--once` prompt |
 | `--help` | print usage and the subagent policy, exit |
+
+### Local state
+
+Workspace data lives in `.noeros/`. The journal is `.noeros/runs.db`,
+transcripts are in `.noeros/transcripts/`, and the browser profile is in
+`.noeros/browser/profile`. Installed custom tools and their approvals live in
+`.noeros/tools/`; Tool Creator drafts live in `.noeros/proposals/`.
+The default per-user module store is `~/.noeros/modules`.
+
+Close earlier releases before starting the updated launcher. It migrates
+workspace `.z1/` and known Tool Creator entries under `.z2q/` to `.noeros/`.
+A collision reports both paths before overwriting either destination. The
+session fallback is `~/.noeros/projects/` or `$XDG_DATA_HOME/noeros/projects/`.
+Override the session store with `NOEROS_SESSIONS_DIR`.
 
 ### Slash commands
 
@@ -194,7 +202,7 @@ Run from the workspace you want the agent to use. These examples assume
 | `/view` | compact, medium or full output |
 | `/model` | choose the model |
 | `/paste` | attach an image from the Windows clipboard |
-| `/reboot` | restart Z1 and reopen the current saved session when available |
+| `/reboot` | restart Noeros and reopen the current saved session when available |
 | `/new` | new conversation; **running children survive** |
 | `/exit` | cancel running children, wait briefly, exit |
 
@@ -212,8 +220,8 @@ Project skills take precedence over personal skills. Within the project,
 `.noeros/skills/` takes precedence over `skills/`, and within either layout the
 copy nearest the workspace wins.
 
-Z1 brings enabled skills into the prompt automatically on each turn, up to a
-combined 32 KiB of skill context. `/tools` and `z1 tools` show `skill.<name>`
+Noeros brings enabled skills into the prompt automatically on each turn, up to a
+combined 32 KiB of skill context. `/tools` and `noeros tools` show `skill.<name>`
 entries with the `✦ skill` marker. Use `/tools off skill.<name>` to disable
 one and `/tools on skill.<name>` to re-enable it. The optional `requires-tools`
 field flags missing tools. Each tool still uses its own permissions.
@@ -232,22 +240,20 @@ Read the project index before exploring individual files.
 
 ### Isolated browser and local previews
 
-Run `npm ci` in the `noeros-cli` checkout to install its pinned Microsoft
-Playwright MCP dependency. `browser.use` launches Chrome by default. Set
-`Z1_BROWSER_CHANNEL=msedge` for Edge, or use `chromium` after running
-`npx playwright install chromium` in the CLI checkout.
+The root `pnpm install --frozen-lockfile` installs the Playwright library.
+On Windows x64, the first `browser.use` open or handoff installs the pinned
+BrowserOS Neo release under `cli/native/browser-navigator/`.
 
-Call `browser.use` with `action: "open"` and an HTTP(S) `url`. Set
-`headless: true` for an internal check or `devtools: true` for a visible
-window with Chromium DevTools. The browser starts with an isolated profile
-and keeps its tabs and cookies during the current conversation. Changing
-the launch mode, switching conversations, running `/new` or `/clear`, or
-closing Z1 discards that browser state.
+Call `browser.use` with `action: "open"` and an HTTP(S) `url`. For a visible
+window, set `headless: false`. The main workspace profile persists in
+`.noeros/browser/profile`, including cookies and site data. Subagents use
+temporary profiles. Use `handoff` for a manual step and select **Continue**
+in the terminal after finishing it.
 
 | Action | What it does |
 | --- | --- |
 | `snapshot` | Read the page and get element references for subsequent actions |
-| `resize` | Set `width` and `height` in CSS pixels for the viewport. On Windows, also resize the visible browser window in screen pixels |
+| `resize` | Pass `viewport: { width, height }` in CSS pixels. On Windows, also resize the visible browser window in screen pixels |
 | `console`, `network` | Read console messages and network requests |
 | `evaluate` | Run JavaScript in the page context |
 | `click`, `type`, `press`, `tabs` | Interact with elements and manage tabs |
@@ -262,10 +268,13 @@ unmanaged launchers such as `cmd /c start` and PowerShell `Start-Process`.
 
 ### Web search and social media search
 
-Use `web.search` for a broad query and `web.fetch` for the readable text of
-a public page. The `com.z1.web` module declares these calls as read-only, so
-they run without workspace checkpoints. Use `grep` or `glob` when searching
-local project files.
+General `web.search` and `web.status` run through Phrona, which is built from
+a pinned source revision. Run `/web build` in chat or `pnpm build:phrona` from
+the Noeros root. Run `/web` to check the executable.
+
+Install the web module from the `noeros-tools` checkout to add `web.fetch`,
+`stack.search`, and `github.issues`. Use `grep` or `glob` for local project
+files.
 
 `social.search` handles public source lookups. Install `rsrc` with
 `uv tool install research-sources==0.2.1` and make sure it is on `PATH`.
@@ -290,9 +299,9 @@ personal browser profile or load session cookies.
 On Windows, copy an image or a single image file, press **Ctrl+V** in the
 composer and press **Enter** to send it. If Windows Terminal handles the
 shortcut itself, use `/paste` or unbind `ctrl+v` in its settings. To attach an
-image already on disk, use `z1 --once "Describe this image" --image photo.png`.
+image already on disk, use `noeros --once "Describe this image" --image photo.png`.
 
-Select an image-capable model with `/model`. Z1 recognizes
+Select an image-capable model with `/model`. Noeros recognizes
 `river/deepseek-ai/DeepSeek-V4.1-Flash` by default. If you set
 `Z1_VISION_MODELS`, its list replaces the built-in model list. The tools
 module also provides `image.read` for images inside the workspace.
@@ -327,12 +336,12 @@ The agent reads `AGENTS.md` — that exact name and no other — and puts the
 text into the system prompt of every turn, so the model starts from what the
 project has decided instead of guessing it.
 
-Code: `noeros-cli/project-context.ts` (discovery, limits, normalisation),
-`noeros-cli/chat.ts` (the system stack and `/context`),
-`noeros-cli/tests/project-context.test.mts`.
+Code: `cli/project-context.ts` (discovery, limits, normalisation),
+`cli/chat.ts` (the system stack and `/context`),
+`cli/tests/project-context.test.mts`.
 
 **Where it is read from.** From the working directory upwards to the git root
-(`findRepoRoot`, `noeros-sdk/noeros/packages/session/src/paths.ts`), one `AGENTS.md` per
+(`findRepoRoot`, `noeros/packages/session/src/paths.ts`), one `AGENTS.md` per
 directory. The files are then concatenated from the root **down** to the working
 directory, so the nearest file comes last in the text — naturally the
 strongest where two files disagree. Outside a repository — no `.git` in any
@@ -379,7 +388,7 @@ fits once its line endings are gone is not cut. Reading costs at most
 normalised text to fill the limit.
 
 **The stack budget.** The prompt stack has a ceiling of its own: 6000 tokens by
-default (`noeros-sdk/noeros/packages/prompt/src/stack.ts`). Everything the CLI adds —
+default (`noeros/packages/prompt/src/stack.ts`). Everything the CLI adds —
 the tool inventory, the session state and this project context — rides in one
 non-required section, and a stack that has to cut drops only non-required
 sections, that one before all the others. The CLI therefore raises the ceiling
@@ -423,7 +432,7 @@ is the meaning, and the text is prose:
 | assistant text | `⬢ I'll read the config first.` |
 | a tool call | `⬢ Read package.json` |
 | its result | `  ⎿  ✓ Read 7 lines` |
-| a failure | `  ⎿  ✗ ENOENT: no such file or directory, lstat 'noeros-cli/x.ts'` |
+| a failure | `  ⎿  ✗ ENOENT: no such file or directory, lstat 'cli/x.ts'` |
 | a turn ending | `⬢ done · 3.2s` |
 
 A tool row is a **verb and its target**, never the argument JSON: `Read
@@ -458,13 +467,13 @@ they *keep*, not in vocabulary:
 - Tests run on `tsx`, one file per behaviour:
 
 ```bash
-cd noeros-cli
-node ../noeros-sdk/node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.runtime.json tests/agents.test.mts
+cd cli
+node ../node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.runtime.json tests/agents.test.mts
 ```
 
 ---
 
-## Editor (`z1`)
+## Legacy editor (`z1`)
 
 ### Requirements
 

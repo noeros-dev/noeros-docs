@@ -8,7 +8,7 @@ That isolation is the point. A child cannot be confused by the parent's history,
 cannot spend the parent's context, and cannot reach a tool the parent did not
 give it.
 
-Code: `noeros-sdk/noeros/packages/subagent/` (the contract), `noeros-cli/{agents,agents-view,subagent-host}.ts`
+Code: `noeros/packages/subagent/` (the contract), `cli/{agents,agents-view,subagent-host}.ts`
 (the session and the terminal).
 
 ## The contract
@@ -169,7 +169,7 @@ no row is written.
 
 ## What the user sees
 
-The terminal layer lives in `noeros-cli`.
+The terminal layer lives in `cli/` in the Noeros repository.
 
 **The launching row** reads `started · /agents` rather than a duration, because
 there is no duration yet.
@@ -286,21 +286,21 @@ until its own soft time budget or hard guard.
 
 | Suite | Location | Covers |
 | --- | --- | --- |
-| `packages/subagent` (190) | `noeros-sdk/noeros/packages/subagent/tests/` | grant, budget, background, cancel, context/time hand-off, result form |
-| `subagent.test.mts` | `noeros-cli/tests/` | the composed service, `wait` parity with v1 |
-| `subagent-background.test.mts` | `noeros-cli/tests/` | registry, stop-one-keeps-others, `/new`, `--once` policy |
-| `subagent-cancel.test.mts` | `noeros-cli/tests/` | a turn abort does not stop a background child |
-| `subagent-exit.test.mts` | `noeros-cli/tests/` | `/exit` kills a real process; a bystander survives |
-| `subagent-turn.test.mts` | `noeros-cli/tests/` | a launch keeps its turn; the child is still live after |
-| `subagent-ux.test.mts` | `noeros-cli/tests/` | footer hint, picker rows and keys, caret cells |
-| `subagent-row-colour.test.mts` | `noeros-cli/tests/` | the live row is green in all three writers; `NO_COLOR` safe |
-| `auto-delivery.test.mts` | `noeros-cli/tests/` | idle / mid-turn / coalesce decision, sentinel, wiring |
-| `auto-delivery-e2e.test.mts` | `noeros-cli/tests/` | a real graph: no waiting, the report reaches the next turn once |
-| `launch-row.test.mts` | `noeros-cli/tests/` | a hand-off says it launched; the false "nothing ran" notice is not used |
+| `packages/subagent` (190) | `noeros/packages/subagent/tests/` | grant, budget, background, cancel, context/time hand-off, result form |
+| `subagent.test.mts` | `cli/tests/` | the composed service, `wait` parity with v1 |
+| `subagent-background.test.mts` | `cli/tests/` | registry, stop-one-keeps-others, `/new`, `--once` policy |
+| `subagent-cancel.test.mts` | `cli/tests/` | a turn abort does not stop a background child |
+| `subagent-exit.test.mts` | `cli/tests/` | `/exit` kills a real process; a bystander survives |
+| `subagent-turn.test.mts` | `cli/tests/` | a launch keeps its turn; the child is still live after |
+| `subagent-ux.test.mts` | `cli/tests/` | footer hint, picker rows and keys, caret cells |
+| `subagent-row-colour.test.mts` | `cli/tests/` | the live row is green in all three writers; `NO_COLOR` safe |
+| `auto-delivery.test.mts` | `cli/tests/` | idle / mid-turn / coalesce decision, sentinel, wiring |
+| `auto-delivery-e2e.test.mts` | `cli/tests/` | a real graph: no waiting, the report reaches the next turn once |
+| `launch-row.test.mts` | `cli/tests/` | a hand-off says it launched; the false "nothing ran" notice is not used |
 
 Run one file:
 
 ```bash
-cd noeros-cli
-node ../noeros-sdk/node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.runtime.json tests/subagent-ux.test.mts
+cd cli
+node ../node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.runtime.json tests/subagent-ux.test.mts
 ```
