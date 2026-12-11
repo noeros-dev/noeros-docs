@@ -12,7 +12,7 @@ Build and run commands are in [commands.md](commands.md).
 | Surface | File | Value |
 | --- | --- | --- |
 | Product identity | `product.json` | `nameShort` / `nameLong` / `applicationName` = `z1` |
-| Data folder | `product.json` | `.z1` (so configuration lands in `~/.config/z1`) |
+| Data folder | `product.json` | `.noeros` (so configuration lands in `~/.config/z1`) |
 | URL protocol | `product.json` | `z1://` |
 | Linux icon name | `product.json` | `z1` |
 | Gallery | `product.json` | Open VSX |

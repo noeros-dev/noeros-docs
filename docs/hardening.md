@@ -13,7 +13,7 @@ verifies. Mechanisms are in [engineering.md](engineering.md).
 threw inside the peer, rejected the run's promise and could take the server down as an unhandled
 rejection. A late `approval.respond` returned `{}` for an approval nobody was waiting for.
 
-**Now.** `approvalReplyDecision` (`z1/packages/server/src/server.ts`) requires an object with
+**Now.** `approvalReplyDecision` (`noeros/packages/server/src/server.ts`) requires an object with
 `decision` in `['allowed-once', 'rejected']`. An unusable reply is answered with a fresh
 `approval/request` frame for the same `approvalId`, `nodeId` and `path` under a new JSON-RPC id
 — the repeat is the refusal, because a result has no reply channel. After
@@ -44,7 +44,7 @@ answer", "three unusable approval replies hand the run to the deadline", "an unu
 approval/request reply is answered by a repeat, not by an error frame", "approval.respond is
 refused once the run is cancelled", "a decided approval cannot be answered twice".
 
-**Residual.** The canvas queues one dialog per frame (`z1/apps/canvas/src/store.ts` appends to
+**Residual.** The canvas queues one dialog per frame (`noeros/apps/canvas/src/store.ts` appends to
 `approvals`), so a repeat shows the dialog again for the same `approvalId`; a client that only
 calls `approval.respond` never sees the refusal.
 
@@ -69,7 +69,7 @@ silent success.
 **Was.** A frame that was not an object, or whose `method` was not a string, was routed as a
 response and answered with silence.
 
-**Now.** `JsonRpcPeer.#onText` (`z1/packages/protocol/src/transport.ts`) answers every frame it
+**Now.** `JsonRpcPeer.#onText` (`noeros/packages/protocol/src/transport.ts`) answers every frame it
 can classify; the reply id is `null` whenever the incoming id cannot be echoed.
 
 | Input | Reply |
@@ -96,7 +96,7 @@ of treating it as a response", "echoes a usable id when only the version is wron
 **Was.** The reader split on `\n` only, dropped an event cut at EOF, skipped a `data:` line that
 was not JSON, and returned a partial answer when the stream stopped early.
 
-**Now** (`z1/packages/provider-openai/src/sse.ts`, `openai.ts`):
+**Now** (`noeros/packages/provider-openai/src/sse.ts`, `openai.ts`):
 
 - A line ends on CRLF, LF or a bare CR; a trailing CR is held back as a possible half of a CRLF
   pair.
@@ -127,7 +127,7 @@ directory produced no anchor; one non-matching pattern could cancel the patterns
 `127.1`, `2130706433`, `0x7f.0.0.1` and `0177.0.0.1` classified as public while `fetch` reached
 loopback; on Windows a grant spelled `Sub/**` denied the directory `sub`.
 
-**Now** (`z1/packages/module/src/capability.ts`):
+**Now** (`noeros/packages/module/src/capability.ts`):
 
 - `anchor()` maps a pattern with no literal directory onto the real module root, so `**` and
   `${moduleDir}/**` grant the same tree and stop at its edge.
@@ -159,7 +159,7 @@ the check and the syscall are separate, so a symlink swapped in between is not p
 **Was.** The lifecycle log was JSONL with no integrity check, so an edited, reordered or spliced
 entry read back as fact.
 
-**Now** (`z1/packages/module/src/audit.ts`): each entry carries `seq`, `prev` and
+**Now** (`noeros/packages/module/src/audit.ts`): each entry carries `seq`, `prev` and
 `hash = sha256(canonicalJson(entry without hash))`, from `GENESIS_HASH = '0'.repeat(64)`.
 `read()` verifies shape, `seq` continuity, the `prev` link and each hash, and throws
 `AuditChainError`: `audit chain broken at seq <n>: <reason>` — `empty line`,
@@ -183,7 +183,7 @@ deliberate.
 a tool result spilling this package's own source — counted as a checkpoint and filled
 `maxCompactions`. A model that reworded the mandated heading defeated the node the same way.
 
-**Now** (`z1/packages/nodes/src/context.ts`): a checkpoint is a `user` message whose content
+**Now** (`noeros/packages/nodes/src/context.ts`): a checkpoint is a `user` message whose content
 starts with the preamble plus `<compacted-summary>`, ends with `</compacted-summary>`, and
 contains `<!-- z1 checkpoint -->` or the legacy heading `## Primary Request and Intent`. A
 marker inside a tool result is not a checkpoint; a wrapper without a closing tag is not one.
@@ -207,7 +207,7 @@ pins it; the cost is one summary call, not a lost transcript.
 **Was.** A non-string `content` was silently dropped from the request, orphaning the tool call
 it belonged to, and the run completed on a transcript the provider never saw.
 
-**Now.** `z1/packages/nodes/src/llm.ts` validates each message first and throws
+**Now.** `noeros/packages/nodes/src/llm.ts` validates each message first and throws
 `z1.llm.chat: message content must be a string (role '<role>', index <n>)`; the node fails
 instead of completing.
 
@@ -222,9 +222,9 @@ converted.
 **Was.** Clipping could return more than `maxChars`, because the marker length depends on the
 numbers it prints; with a small cap nothing but the marker fitted.
 
-**Now** (`z1.ctx.clip` in `z1/packages/nodes/src/context.ts`): the reserve is
+**Now** (`z1.ctx.clip` in `noeros/packages/nodes/src/context.ts`): the reserve is
 `min(140, max(16, floor(maxChars / 3)))`, the kept text is trimmed twice and cut on code-point
-boundaries, and a cap too small for the numbered notice falls back to `… [z1: clipped] …` and
+boundaries, and a cap too small for the numbered notice falls back to `… [Noeros: clipped] …` and
 then to its prefix. The value is at most `maxChars` at every cap. An object result is serialized
 once; a spill path is workspace-relative and rejects an absolute path or `..`.
 
@@ -242,24 +242,24 @@ the measured length after the node returns.
 valid set; test helpers reached into module internals for `z1.tool.background` and the last-text
 node.
 
-**Now.** `templateRole` (`z1/packages/agent/src/index.ts`) rejects a name before the graph is
+**Now.** `templateRole` (`noeros/packages/agent/src/index.ts`) rejects a name before the graph is
 built: `unknown role "<name>"; expected planner, coder, reviewer, summarizer, judge, router`.
-`@z1/nodes` exports `toolBackground` (`z1/packages/nodes/src/tools.ts`) and `coreLastText`
-(`core.ts`), and `z1/SPEC.md` §7 documents the `literal` flag, `maxCompactions` and
+`@noeros/nodes` exports `toolBackground` (`noeros/packages/nodes/src/tools.ts`) and `coreLastText`
+(`core.ts`), and `noeros/SPEC.md` §7 documents the `literal` flag, `maxCompactions` and
 `minDroppedTokens`.
 
 **Pinned by** `agent.spec.ts`: "rejects an unknown role by name instead of failing on a section
 lookup".
 
 **Residual.** `RoleId` is a closed union: a new preset is a code change in
-`z1/packages/prompt/src/defaults.ts` plus the builder.
+`noeros/packages/prompt/src/defaults.ts` plus the builder.
 
 ## Runtime approval timeout
 
 **Was.** `onTimeout: 'approve'` let the node run but journaled no decision, so a replay read the
 approval as still pending.
 
-**Now.** `runNode` (`z1/packages/runtime/src/executor.ts`) emits `approval.decided` with
+**Now.** `runNode` (`noeros/packages/runtime/src/executor.ts`) emits `approval.decided` with
 `allowed-once` **before** the node runs and completes.
 
 **Pinned by** `executor.spec.ts`: "approval timeout can be configured to approve" asserts one
@@ -274,7 +274,7 @@ is neither silently allowed nor silently blocked.
 **Was.** A path that opened but was not a database failed on the first statement, with a bare
 SQLite message and the handle still held; the message named no path.
 
-**Now** (`z1/packages/journal/src/sqlite.ts`): both the open and the pragma/schema step are
+**Now** (`noeros/packages/journal/src/sqlite.ts`): both the open and the pragma/schema step are
 wrapped. The error is `journal: cannot open database at <path>: <cause>`, and the handle is
 closed before it is thrown, so a rejected file holds no lock. Later use reports
 `journal: database at <path> is closed`. `createRuntime` lets the error out; the CLI's top-level
@@ -293,7 +293,7 @@ without the wrapper.
 destination; `remove()` could fail while another process listed sessions; the trash grew without
 bound; a moved entry could be pruned immediately after a clock jump.
 
-**Now** (`z1/packages/session/src/fsutil.ts`, `store.ts`, `paths.ts`):
+**Now** (`noeros/packages/session/src/fsutil.ts`, `store.ts`, `paths.ts`):
 
 - `renameWithRetry`: `WRITE_ATTEMPTS = 3`, `WRITE_RETRY_MS = 20`, retrying only `EPERM`, `EBUSY`,
   `ENOTEMPTY`. Failures name the file and the cause:
@@ -315,13 +315,13 @@ move is retried", "a trash move that keeps failing leaves the session in session
 **Residual.** Success under natural Windows contention is proven by injection, not by an
 observed race; three attempts 20 ms apart is shorter than a slow antivirus scan.
 
-## z1-tools: glob, grep and `.gitignore`
+## noeros-tools: glob, grep and `.gitignore`
 
 **Was.** A pattern of openers was quadratic to price and compile; a 30 KB `.gitignore` line cost
 seconds per walk; an escaped `]` was read as a closing bracket, so the tail behind it was never
 priced and a 190-character name backtracked for 27.8 s.
 
-**Now** (`z1-tools/lib/search.js`):
+**Now** (`noeros-tools/lib/search.js`):
 
 - `MAX_GLOB_PATTERN_LENGTH = 1024`, checked before pricing or compiling:
   `glob.pattern is too long (N chars, limit 1024)`, `grep.glob is too long (N chars, limit 1024)`.
@@ -349,7 +349,7 @@ shape. `*a*a*b` prices at 1 373 701 ways and is permitted; on a 1000-character n
 ms here (measured, not asserted) against 12 ms on a 200-character one. A permitted shape on a
 long path is slow, not hung.
 
-## z1-tools: symlinks, counters, tree, move
+## noeros-tools: symlinks, counters, tree, move
 
 **Was.** A symlink to a directory was not counted as a directory for `.gitignore`; glob and grep
 reported different walk counters; a `tree` link pointing outside the workspace looked like one

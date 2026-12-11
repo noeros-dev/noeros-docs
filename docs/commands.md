@@ -3,14 +3,14 @@
 Every command here was read from the repository it belongs to. Times are
 estimates from the shape of the task, not measurements.
 
-- [Agent engine (`z1-sdk`)](#agent-engine-z1-sdk)
-- [Terminal agent (`z1-cli`)](#terminal-agent-z1-cli)
+- [Agent engine (`noeros-sdk`)](#agent-engine-noeros-sdk)
+- [Terminal agent (`noeros-cli`)](#terminal-agent-noeros-cli)
 - [Editor (`z1`)](#editor-z1)
-- [Theme (`z1-theme`)](#theme-z1-theme)
+- [Theme (`noeros-theme`)](#theme-noeros-theme)
 
 ---
 
-## Agent engine (`z1-sdk`)
+## Agent engine (`noeros-sdk`)
 
 ### Requirements
 
@@ -33,40 +33,40 @@ uses. A missing or older Node fails at import time, not at install time.
 
 ```bash
 pnpm install
-pnpm -C z1 build                 # tsc -b tsconfig.json; no output on success
-pnpm -C z1 test                  # Vitest
-pnpm z1:canvas:build             # production canvas bundle (for studio)
+pnpm -C noeros build                 # tsc -b tsconfig.json; no output on success
+pnpm -C noeros test                  # Vitest
+pnpm noeros:canvas:build             # production canvas bundle (for studio)
 ```
 
-`pnpm -C z1 build` is a solution build: it typechecks every `@z1/*` package and
-writes `lib/` next to each `src/`. Run it after changing `@z1/node-host`; the
-worker bootstrap `z1/packages/node-host/lib/worker.js` is what child processes
+`pnpm -C noeros build` is a solution build: it typechecks every `@noeros/*` package and
+writes `lib/` next to each `src/`. Run it after changing `@noeros/node-host`; the
+worker bootstrap `noeros/packages/node-host/lib/worker.js` is what child processes
 execute.
 
-`pnpm -C z1 clean` removes the build outputs.
+`pnpm -C noeros clean` removes the build outputs.
 
 ### Commands
 
-All commands are run from the `z1-sdk` repository root as `pnpm z1 <command>`.
-The wrapper is `tsx z1/apps/cli/src/bin.ts`.
+All commands are run from the `noeros-sdk` repository root as `pnpm noeros <command>`.
+The wrapper is `tsx noeros/apps/cli/src/bin.ts`.
 
 | Command | What it does | Output |
 | --- | --- | --- |
-| `pnpm z1 list` | list registered built-in nodes | `id  version  category  title`, one per line |
-| `pnpm z1 validate <graph.json>` | parse and validate a graph | `ok: <n> nodes, <m> edges` or `code: message` lines, exit 2 |
-| `pnpm z1 run <graph.json>` | run a graph document | `status: completed` then `port = value`; `--json` prints one object |
-| `pnpm z1 run --template agent.loop --message <text>` | build and run the agent loop | `status: completed` then `output = "..."` |
-| `pnpm z1 template list` | list built-in and static templates | `agent.loop@1.0.0  Agent loop` |
-| `pnpm z1 tree` | list runs and their lineage | `runId  status  graphId  digest  ISO time  <- parent@seq` |
-| `pnpm z1 fork <runId> --at <path\|seq>` | fork a run at a node path or own sequence | new run id, or `{ runId, parentRunId, forkSeq }` with `--json` |
-| `pnpm z1 memory context <runId>` | print the branch-tree envelope | markdown sections, or JSON with `--json` |
-| `pnpm z1 module list` | installed modules and their grants | id, version, services, capabilities |
-| `pnpm z1 module propose <dir>` | hash and stage a module | `proposed <id>@<version>`, capabilities, integrity, next step |
-| `pnpm z1 module approve <id>[@version]` | record a grant and install | `approved <id>@<version>`, grant, services |
-| `pnpm z1 module rollback <id>` | return to the previous version | `rolled back <id> to <version>` |
-| `pnpm z1 module audit` | print the hash-chained audit log | one JSON entry per line |
-| `pnpm z1 serve` | headless JSON-RPC/WebSocket server | `z1 listening on ws://127.0.0.1:7331 token=<hex>` |
-| `pnpm z1 studio` | server plus the built canvas | `z1 studio on http://127.0.0.1:7331/?token=...` |
+| `pnpm noeros list` | list registered built-in nodes | `id  version  category  title`, one per line |
+| `pnpm noeros validate <graph.json>` | parse and validate a graph | `ok: <n> nodes, <m> edges` or `code: message` lines, exit 2 |
+| `pnpm noeros run <graph.json>` | run a graph document | `status: completed` then `port = value`; `--json` prints one object |
+| `pnpm noeros run --template agent.loop --message <text>` | build and run the agent loop | `status: completed` then `output = "..."` |
+| `pnpm noeros template list` | list built-in and static templates | `agent.loop@1.0.0  Agent loop` |
+| `pnpm noeros tree` | list runs and their lineage | `runId  status  graphId  digest  ISO time  <- parent@seq` |
+| `pnpm noeros fork <runId> --at <path\|seq>` | fork a run at a node path or own sequence | new run id, or `{ runId, parentRunId, forkSeq }` with `--json` |
+| `pnpm noeros memory context <runId>` | print the branch-tree envelope | markdown sections, or JSON with `--json` |
+| `pnpm noeros module list` | installed modules and their grants | id, version, services, capabilities |
+| `pnpm noeros module propose <dir>` | hash and stage a module | `proposed <id>@<version>`, capabilities, integrity, next step |
+| `pnpm noeros module approve <id>[@version]` | record a grant and install | `approved <id>@<version>`, grant, services |
+| `pnpm noeros module rollback <id>` | return to the previous version | `rolled back <id> to <version>` |
+| `pnpm noeros module audit` | print the hash-chained audit log | one JSON entry per line |
+| `pnpm noeros serve` | headless JSON-RPC/WebSocket server | `noeros listening on ws://127.0.0.1:7331 token=<hex>` |
+| `pnpm noeros studio` | server plus the built canvas | `noeros studio on http://127.0.0.1:7331/?token=...` |
 
 Useful flags:
 
@@ -74,7 +74,7 @@ Useful flags:
 | --- | --- | --- |
 | `--json` | all of the above | one JSON value on stdout, nothing else |
 | `--trace` | `run` | every run event as one JSON line on stderr |
-| `--db <path>` | `run`, `tree`, `fork`, `memory context`, `serve`, `studio` | journal path (default `.z1/runs.db`) |
+| `--db <path>` | `run`, `tree`, `fork`, `memory context`, `serve`, `studio` | journal path (default `.noeros/runs.db`) |
 | `--message <text>` / `--input <json>` / `--input-file <path>` | `run` | run seed; `--message` is plain text, `--input` is JSON |
 | `--resume <runId>` / `--suspend` | `run` | continue or pause at an approval |
 | `--approve auto\|ask\|deny` | `run` | node autonomy; `ask` prompts on stdin |
@@ -94,24 +94,24 @@ cancelled, `4` suspended.
 
 ```bash
 # deterministic mock model; [[tool:echo]] makes the mock emit a tool call
-pnpm z1 run --template agent.loop --message '[[tool:echo]] hi'
+pnpm noeros run --template agent.loop --message '[[tool:echo]] hi'
 # status: completed
 # output = "mock: done"
 
 # a real OpenAI-compatible endpoint
 export OPENAI_API_KEY=sk-...
-pnpm z1 run --template agent.loop --live \
+pnpm noeros run --template agent.loop --live \
   --model openai/gpt-4.1-mini --message 'hello'
 
 # a local server
 export OPENAI_API_KEY=local
 export Z1_OPENAI_BASE_URL=http://127.0.0.1:11434/v1
-pnpm z1 run --template agent.loop --live --model openai/qwen3 --message 'hello'
+pnpm noeros run --template agent.loop --live --model openai/qwen3 --message 'hello'
 ```
 
 `--model` without `--live` warns and keeps the mock. OpenAI is the documented
 example; River and any compatible endpoint are configured the same way. Add a
-provider in `z1.config.json` (`id`, `envKey`, `baseURL`) and select it with
+provider in `noeros.config.json` (`id`, `envKey`, `baseURL`) and select it with
 `--model <id>/<model>`. `Z1_<ID>_BASE_URL` overrides a base URL. Rate limits and
 5xx retries are tuned with `Z1_LLM_RETRY_ATTEMPTS`, `Z1_LLM_RETRY_BASE_MS`,
 `Z1_LLM_RETRY_MAX_MS`.
@@ -119,13 +119,13 @@ provider in `z1.config.json` (`id`, `envKey`, `baseURL`) and select it with
 ### Server and canvas
 
 ```bash
-pnpm z1:canvas:build
-pnpm z1 studio
-# z1 studio on http://127.0.0.1:7331/?token=...
+pnpm noeros:canvas:build
+pnpm noeros studio
+# noeros studio on http://127.0.0.1:7331/?token=...
 ```
 
-`z1 studio` refuses to start with `canvas build not found; run
-pnpm z1:canvas:build` when `z1/apps/canvas/dist/index.html` is absent. `z1 serve
+`noeros studio` refuses to start with `canvas build not found; run
+pnpm noeros:canvas:build` when `noeros/apps/canvas/dist/index.html` is absent. `noeros serve
 --json` prints `{ "url": "ws://…", "token": "…", "port": … }`. The server
 authenticates WebSocket requests with `Authorization: Bearer <token>` or
 `?token=`.
@@ -133,25 +133,25 @@ authenticates WebSocket requests with `Authorization: Bearer <token>` or
 ### Diagnostics
 
 ```bash
-pnpm -C z1 test --reporter=verbose       # per-test names
-pnpm -C z1 test z1/packages/runtime      # one package (path filter)
-pnpm -C z1 exec tsc -b tsconfig.json     # same build, without the script
+pnpm -C noeros test --reporter=verbose       # per-test names
+pnpm -C noeros test noeros/packages/runtime      # one package (path filter)
+pnpm -C noeros exec tsc -b tsconfig.json     # same build, without the script
 ```
 
-The journal is a SQLite file; `sqlite3 .z1/runs.db '.tables'` shows `runs`,
+The journal is a SQLite file; `sqlite3 .noeros/runs.db '.tables'` shows `runs`,
 `events` and `blobs`. Inspect it read-only while a command is not running.
 
 ---
 
-## Terminal agent (`z1-cli`)
+## Terminal agent (`noeros-cli`)
 
 The interactive agent: a REPL over the same engine, in your current directory.
-Unlike the `pnpm z1` commands above, it is a normal terminal program, not a
+Unlike the `pnpm noeros` commands above, it is a normal terminal program, not a
 one-shot graph run.
 
 ### Requirements
 
-Use Node 24.9+ and a built `z1-sdk` checkout beside `z1-cli`. The launchers use
+Use Node 24.9+ and a built `noeros-sdk` checkout beside `noeros-cli`. The launchers use
 `tsx` from the SDK checkout. Set `Z1_SDK_REPO` if the SDK lives elsewhere and
 configure the selected provider's API key in the environment. The defaults
 use `RIVER_API_KEY` for River or `OPENAI_API_KEY` when you select OpenAI.
@@ -159,16 +159,16 @@ use `RIVER_API_KEY` for River or `OPENAI_API_KEY` when you select OpenAI.
 ### Commands
 
 Run from the workspace you want the agent to use. These examples assume
-`z1-cli` is a sibling of that workspace. Use `z1` if its launcher is on `PATH`.
+`noeros-cli` is a sibling of that workspace. Use `z1` if its launcher is on `PATH`.
 
 ```powershell
-& '..\z1-cli\z1.cmd'
-& '..\z1-cli\z1.cmd' --once 'Summarise this repo'
+& '..\noeros-cli\z1.cmd'
+& '..\noeros-cli\z1.cmd' --once 'Summarise this repo'
 ```
 
 ```bash
-../z1-cli/z1
-../z1-cli/z1 --help
+../noeros-cli/noeros
+../noeros-cli/noeros --help
 ```
 
 [Terminal launcher and provider setup](https://github.com/ayzitix/z1-cli/blob/6a1775b/README.md#requirements)
@@ -205,11 +205,11 @@ closes without touching the draft.
 
 ### Skills
 
-Use `.z1/skills/<name>/SKILL.md` for project skills. Z1 also discovers skills
+Use `.noeros/skills/<name>/SKILL.md` for project skills. Noeros also discovers skills
 under `skills/` at the repository root or in the current workspace. Put
-personal skills shared across projects in `~/.z1/skills/<name>/SKILL.md`.
+personal skills shared across projects in `~/.noeros/skills/<name>/SKILL.md`.
 Project skills take precedence over personal skills. Within the project,
-`.z1/skills/` takes precedence over `skills/`, and within either layout the
+`.noeros/skills/` takes precedence over `skills/`, and within either layout the
 copy nearest the workspace wins.
 
 Z1 brings enabled skills into the prompt automatically on each turn, up to a
@@ -232,7 +232,7 @@ Read the project index before exploring individual files.
 
 ### Isolated browser and local previews
 
-Run `npm ci` in the `z1-cli` checkout to install its pinned Microsoft
+Run `npm ci` in the `noeros-cli` checkout to install its pinned Microsoft
 Playwright MCP dependency. `browser.use` launches Chrome by default. Set
 `Z1_BROWSER_CHANNEL=msedge` for Edge, or use `chromium` after running
 `npx playwright install chromium` in the CLI checkout.
@@ -251,7 +251,7 @@ closing Z1 discards that browser state.
 | `console`, `network` | Read console messages and network requests |
 | `evaluate` | Run JavaScript in the page context |
 | `click`, `type`, `press`, `tabs` | Interact with elements and manage tabs |
-| `screenshot`, `close` | Save a page PNG in `.z1/screenshots/` or close the isolated browser |
+| `screenshot`, `close` | Save a page PNG in `.noeros/screenshots/` or close the isolated browser |
 
 Launch dev servers and watchers with `background.start`. Bind local previews
 to loopback and check readiness with `background.output` or an HTTP request.
@@ -303,14 +303,14 @@ It captures only the selected window, even when another window covers it.
 Z1 briefly restores a minimized target and minimizes it again after capture.
 When Windows Terminal is in the foreground, interactive Z1 also briefly
 minimizes its own terminal and restores it when the operation ends, including
-on capture errors. The PNG is saved in `.z1/screenshots/` and returned to a
+on capture errors. The PNG is saved in `.noeros/screenshots/` and returned to a
 vision model for inspection.
 
 [CLI image workflow](https://github.com/ayzitix/z1-cli/blob/6a1775b/README.md#images-on-windows) · [SDK vision model list](https://github.com/ayzitix/z1-sdk/blob/6ac176fa/z1/packages/node/src/image.ts) · [Tools reference](https://github.com/ayzitix/z1-tools/blob/29435f0/README.md)
 
 ### Sessions and restart
 
-The CLI stores transcripts in `.z1/transcripts/` in the project. A marked
+The CLI stores transcripts in `.noeros/transcripts/` in the project. A marked
 legacy `z1/` transcript store can move there when the session opens. See
 [state locations and overrides](engineering.md#where-state-lives).
 
@@ -327,12 +327,12 @@ The agent reads `AGENTS.md` — that exact name and no other — and puts the
 text into the system prompt of every turn, so the model starts from what the
 project has decided instead of guessing it.
 
-Code: `z1-cli/project-context.ts` (discovery, limits, normalisation),
-`z1-cli/chat.ts` (the system stack and `/context`),
-`z1-cli/tests/project-context.test.mts`.
+Code: `noeros-cli/project-context.ts` (discovery, limits, normalisation),
+`noeros-cli/chat.ts` (the system stack and `/context`),
+`noeros-cli/tests/project-context.test.mts`.
 
 **Where it is read from.** From the working directory upwards to the git root
-(`findRepoRoot`, `z1-sdk/z1/packages/session/src/paths.ts`), one `AGENTS.md` per
+(`findRepoRoot`, `noeros-sdk/noeros/packages/session/src/paths.ts`), one `AGENTS.md` per
 directory. The files are then concatenated from the root **down** to the working
 directory, so the nearest file comes last in the text — naturally the
 strongest where two files disagree. Outside a repository — no `.git` in any
@@ -379,7 +379,7 @@ fits once its line endings are gone is not cut. Reading costs at most
 normalised text to fill the limit.
 
 **The stack budget.** The prompt stack has a ceiling of its own: 6000 tokens by
-default (`z1-sdk/z1/packages/prompt/src/stack.ts`). Everything the CLI adds —
+default (`noeros-sdk/noeros/packages/prompt/src/stack.ts`). Everything the CLI adds —
 the tool inventory, the session state and this project context — rides in one
 non-required section, and a stack that has to cut drops only non-required
 sections, that one before all the others. The CLI therefore raises the ceiling
@@ -404,7 +404,7 @@ agent works on files there.
 Planned: the global level and the on-demand subdirectory files are later slices.
 
 **Resume.** The project context is part of the prompt, so it is inside the
-digest the run records. `z1 run --resume <runId>` after editing `AGENTS.md` is
+digest the run records. `noeros run --resume <runId>` after editing `AGENTS.md` is
 therefore a different input and fails with `RESUME_MISMATCH` rather than
 replaying with the old text; see [sdk.md](sdk.md#journal-resume-and-fork). That
 is intended: the alternative is a resume that answers from context the file no
@@ -423,7 +423,7 @@ is the meaning, and the text is prose:
 | assistant text | `⬢ I'll read the config first.` |
 | a tool call | `⬢ Read package.json` |
 | its result | `  ⎿  ✓ Read 7 lines` |
-| a failure | `  ⎿  ✗ ENOENT: no such file or directory, lstat 'z1-cli/x.ts'` |
+| a failure | `  ⎿  ✗ ENOENT: no such file or directory, lstat 'noeros-cli/x.ts'` |
 | a turn ending | `⬢ done · 3.2s` |
 
 A tool row is a **verb and its target**, never the argument JSON: `Read
@@ -458,8 +458,8 @@ they *keep*, not in vocabulary:
 - Tests run on `tsx`, one file per behaviour:
 
 ```bash
-cd z1-cli
-node ../z1-sdk/node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.runtime.json tests/agents.test.mts
+cd noeros-cli
+node ../noeros-sdk/node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.runtime.json tests/agents.test.mts
 ```
 
 ---
@@ -527,7 +527,7 @@ script.
 
 ---
 
-## Theme (`z1-theme`)
+## Theme (`noeros-theme`)
 
 ### Requirements
 
@@ -546,8 +546,8 @@ There are no dependencies and no lockfile: the theme JSON files are the product.
 | --- | --- | --- | --- |
 | `bun script/check-colors.ts` | rejects `include` chains, malformed hex, colours that read blue after compositing, and dark surfaces in the light theme | <1 s | nothing |
 | `python3 script/make-images.py` | redraws the palette card from the theme JSON | 1–3 s | `.github/compare.svg`, `.github/compare.png` |
-| `npm run package` | builds the VSIX | 5–20 s | `z1-theme-<version>.vsix` |
-| `code --install-extension z1-theme-<version>.vsix` | installs it | seconds | the editor's extension directory |
+| `npm run package` | builds the VSIX | 5–20 s | `noeros-theme-<version>.vsix` |
+| `code --install-extension noeros-theme-<version>.vsix` | installs it | seconds | the editor's extension directory |
 
 Installing does not activate the theme. The user still has to pick it:
 `Ctrl+K Ctrl+T`.

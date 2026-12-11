@@ -16,9 +16,9 @@ its client (planned).
                             │ CLI · JSON-RPC over WebSocket
                             ▼
 ┌──────────────────────────────────────────────────────────┐
-│ z1-sdk — the agent engine                                │
+│ noeros-sdk — the agent engine                                │
 │                                                          │
-│   apps/cli        z1 run/tree/fork/module/serve/studio    │
+│   apps/cli        noeros run/tree/fork/module/serve/studio    │
 │   apps/canvas     React Flow graph editor                │
 │   packages/server JSON-RPC over WebSocket, run control   │
 │   packages/protocol method map, events, transport        │
@@ -26,27 +26,27 @@ its client (planned).
 │                          ▼                               │
 │   ┌────────────────────────────────────────────────────┐ │
 │   │ graph engine                                       │ │
-│   │   @z1/node      node contract, ports, autonomy      │ │
-│   │   @z1/graph     document, validation, digest        │ │
-│   │   @z1/runtime   executor: dataflow + flow           │ │
-│   │   @z1/nodes     core, flow, llm, tool, prompt       │ │
-│   │   @z1/agent     the agent loop as a graph           │ │
+│   │   @noeros/node      node contract, ports, autonomy      │ │
+│   │   @noeros/graph     document, validation, digest        │ │
+│   │   @noeros/runtime   executor: dataflow + flow           │ │
+│   │   @noeros/nodes     core, flow, llm, tool, prompt       │ │
+│   │   @noeros/agent     the agent loop as a graph           │ │
 │   └───────┬───────────────────┬───────────────┬────────┘ │
 │           │                   │               │          │
 │           ▼                   ▼               ▼          │
-│   @z1/journal          @z1/memory       @z1/module       │
+│   @noeros/journal          @noeros/memory       @noeros/module       │
 │   SQLite runs,         branch-tree      manifests,       │
 │   forks, blobs         context          grants, audit    │
 │                                              │           │
 │                                              ▼           │
-│                                     @z1/node-host        │
+│                                     @noeros/node-host        │
 │                                     child process,       │
 │                                     capability broker    │
 └──────────────────────────────────────────────────────────┘
                             │
                             ▼
 ┌──────────────────────────────────────────────────────────┐
-│ z1-tools — the `com.z1.tools` module                     │
+│ noeros-tools — the `com.z1.tools` module                     │
 │   fs, search, shell and git behind one `tools` service   │
 └──────────────────────────────────────────────────────────┘
 ```
@@ -77,12 +77,11 @@ theme loads.
 The editor does not start the engine yet: no panel, no process manager, no
 client. That is the next piece of work.
 
-## Agent engine (`z1-sdk`)
+## Agent engine (`noeros-sdk`)
 
-The engine is a node-graph runtime derived from DeepSeek Harness (MIT). The
-`z1/` workspace is new code that composes the upstream engine at the
-provider/tool/session boundary; upstream packages are kept unchanged and their
-build gates must stay green.
+The engine is a standalone node-graph runtime in the `noeros/` workspace.
+The `@noeros/*` packages compose the provider, tool and session boundaries.
+The SDK repository retains the original DeepSeek Harness license and notices.
 
 A run is a graph, not a chat turn. Nodes have typed data ports and ordered flow
 ports. The executor pulls data from cache and follows flow tokens; loops and
@@ -95,18 +94,18 @@ Data flow, end to end:
 ```
 CLI / canvas / server
   → graph document (or template)
-  → @z1/runtime executor
+  → @noeros/runtime executor
       → node registry (built-in, module, service)
           → llm · tools · fs · artifacts · memory · approval
               → provider  (OpenAI-compatible HTTP)
               → module worker  (child process, capability broker)
-  → @z1/journal  (runs, events, blobs, forks)
-  → @z1/memory   (ancestors, siblings, recent steps)
+  → @noeros/journal  (runs, events, blobs, forks)
+  → @noeros/memory   (ancestors, siblings, recent steps)
 ```
 
 The server exposes the same runtime over JSON-RPC/WebSocket:
 `node.list`, `graph.*`, `run.start/resume/cancel/get/subscribe/fork`,
-`approval.respond`, `artifact.get` and `module.*`. `z1 studio` serves the built
+`approval.respond`, `artifact.get` and `module.*`. `noeros studio` serves the built
 canvas from that server.
 
 ### Subagents
@@ -150,6 +149,6 @@ surfaces, black accents, no hue that does not carry a state.
 | --- | --- |
 | Telemetry endpoints and update feed | removed by configuration |
 | Microsoft Marketplace | Open VSX instead |
-| Concrete agent tools | a separate repository (`z1-tools`, the `com.z1.tools` module) |
+| Concrete agent tools | a separate repository (`noeros-tools`, the `com.z1.tools` module) |
 | Editor ↔ engine integration | planned; the canvas is standalone for now |
 

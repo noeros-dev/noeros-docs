@@ -1,43 +1,41 @@
-# z1-sdk
+# noeros-sdk
 
-The agent engine behind z1. It is a journaled **node-graph runtime**, not a chat
+The agent engine behind Noeros. It is a journaled **node-graph runtime**, not a chat
 loop: a model call, a tool call, filesystem access, the prompt and the agent
 loop itself are nodes with declared inputs and outputs. A workflow is
 assembled, not prompted.
 
-The repository is a fork of [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
-(MIT, commit `e8f7b93a34`, `0.2.2-rc.2`). Upstream packages are kept as they are;
-the `z1/` workspace is new code that composes them. Provenance and removals are
-in `NOTICE.md` in the repository.
+The active SDK workspace is `noeros/`. See `NOTICE.md` in the repository for
+DeepSeek Harness provenance and the code removed from the standalone SDK.
 
 ## Layout
 
 | Path | Package | Contents |
 | --- | --- | --- |
-| `z1/packages/node` | `@z1/node` | node contract, ports, autonomy, capability types, registry, schemas |
-| `z1/packages/graph` | `@z1/graph` | graph document, parsing, validation, digest |
-| `z1/packages/runtime` | `@z1/runtime` | executor, cache, resume, events, mock services |
-| `z1/packages/nodes` | `@z1/nodes` | built-in core, flow, llm, tool, prompt and memory nodes |
-| `z1/packages/journal` | `@z1/journal` | SQLite journal, forks, blobs |
-| `z1/packages/memory` | `@z1/memory` | branch-tree context envelope |
-| `z1/packages/prompt` | `@z1/prompt` | sections, slots, budgets, hashing, role presets |
-| `z1/packages/skills` | `@z1/skills` | discovery, skill catalog, `skill.load` |
-| `z1/packages/session` | `@z1/session` | filesystem transcripts and workspace session paths |
-| `z1/packages/agent` | `@z1/agent` | the agent loop as a graph, `agent.loop` template |
-| `z1/packages/module` | `@z1/module` | manifests, capabilities, store, grants, rollback, audit |
-| `z1/packages/node-host` | `@z1/node-host` | child-process worker, capability broker, service adapters |
-| `z1/packages/provider`, `provider-openai` | `@z1/provider*` | provider registry and the OpenAI-compatible client |
-| `z1/packages/template` | `@z1/template` | template registry and static template files |
-| `z1/packages/bootstrap` | `@z1/bootstrap` | config, runtime construction, shared paths |
-| `z1/packages/protocol`, `server` | `@z1/protocol`, `@z1/server` | JSON-RPC method map and the WebSocket server |
-| `z1/apps/cli` | `@z1/cli` | the `z1` command |
-| `z1/apps/canvas` | `@z1/canvas` | React Flow graph editor and run inspector |
+| `noeros/packages/node` | `@noeros/node` | node contract, ports, autonomy, capability types, registry, schemas |
+| `noeros/packages/graph` | `@noeros/graph` | graph document, parsing, validation, digest |
+| `noeros/packages/runtime` | `@noeros/runtime` | executor, cache, resume, events, mock services |
+| `noeros/packages/nodes` | `@noeros/nodes` | built-in core, flow, llm, tool, prompt and memory nodes |
+| `noeros/packages/journal` | `@noeros/journal` | SQLite journal, forks, blobs |
+| `noeros/packages/memory` | `@noeros/memory` | branch-tree context envelope |
+| `noeros/packages/prompt` | `@noeros/prompt` | sections, slots, budgets, hashing, role presets |
+| `noeros/packages/skills` | `@noeros/skills` | discovery, skill catalog, `skill.load` |
+| `noeros/packages/session` | `@noeros/session` | filesystem transcripts and workspace session paths |
+| `noeros/packages/agent` | `@noeros/agent` | the agent loop as a graph, `agent.loop` template |
+| `noeros/packages/module` | `@noeros/module` | manifests, capabilities, store, grants, rollback, audit |
+| `noeros/packages/node-host` | `@noeros/node-host` | child-process worker, capability broker, service adapters |
+| `noeros/packages/provider`, `provider-openai` | `@noeros/provider*` | provider registry and the OpenAI-compatible client |
+| `noeros/packages/template` | `@noeros/template` | template registry and static template files |
+| `noeros/packages/bootstrap` | `@noeros/bootstrap` | config, runtime construction, shared paths |
+| `noeros/packages/protocol`, `server` | `@noeros/protocol`, `@noeros/server` | JSON-RPC method map and the WebSocket server |
+| `noeros/apps/cli` | `@noeros/cli` | the `noeros` command |
+| `noeros/apps/canvas` | `@noeros/canvas` | React Flow graph editor and run inspector |
 
-Upstream `packages/*` and `apps/*` remain, including the React UI packages the
-canvas builds on. The upstream 10-gate build must stay green.
+Build the SDK with `pnpm build` from its repository root. The Canvas has a
+separate production build, `pnpm noeros:canvas:build`.
 
 The terminal CLI uses SDK skill discovery and adds enabled skills to the prompt
-before calling the model. Vision support is checked in `@z1/node` and reused
+before calling the model. Vision support is checked in `@noeros/node` and reused
 by the CLI and OpenAI-compatible provider. See the
 [skills and images commands](commands.md#skills) for setup.
 
@@ -82,7 +80,7 @@ export const chat = defineNode({
 `AbortSignal`, `log`, `emit`, and the ambient services `llm`, `tools`, `fs`,
 `artifacts`, `approval` and `runSubgraph`. Module nodes get the same services
 brokered across the process boundary except `runSubgraph`, which is not
-available to worker code (`z1/packages/node-host/README.md`).
+available to worker code (`noeros/packages/node-host/README.md`).
 
 Autonomy is per node instance: `auto`, `ask` or `deny`. The effective policy is
 the graph node's `autonomy`, then the definition's, then `auto`. `ask` calls the
@@ -118,7 +116,7 @@ Cycles are legal only inside `z1.flow.loop`, `z1.flow.map` and
 
 ## Executor
 
-`runGraph` is the only scheduler. Its rules, from `z1/SPEC.md` §6:
+`runGraph` is the only scheduler. Its rules, from `noeros/SPEC.md` §6:
 
 1. Root nodes have no incoming data or flow edges. `z1.core.input` is a root and
    receives the run seed.
@@ -148,7 +146,7 @@ journaled), `node.cached`, `node.completed`, `node.failed`, `run.completed`,
 Built-in node ids are namespaced `z1.`: `core.input/output/const/template/get/
 concat/message/last/merge/value/fail`, `flow.if/loop/map`, `graph.subgraph`,
 `llm.model/chat`, `tool.call`, `memory.context`, `prompt.section/stack/text/
-context`. The full port table is `z1/SPEC.md` §7.
+context`. The full port table is `noeros/SPEC.md` §7.
 
 Contracts and failure modes: what the executor promises and does not, and what a
 deadlock reports, is in
@@ -156,8 +154,8 @@ deadlock reports, is in
 
 ## Journal, resume and fork
 
-`@z1/journal` uses `node:sqlite` (`DatabaseSync`). Tables: `runs`, `events`,
-`blobs`. Default path is `.z1/runs.db` under the project directory. Appends are
+`@noeros/journal` uses `node:sqlite` (`DatabaseSync`). Tables: `runs`, `events`,
+`blobs`. Default path is `.noeros/runs.db` under the project directory. Appends are
 synchronous.
 
 - `run.started` records the input and its digest. Resuming with a different
@@ -165,7 +163,7 @@ synchronous.
 - Resume replays `node.completed` outputs and approval decisions, then continues
   at the first unfinished path.
 - A suspended run (`approval.requested` with no decision) is persisted, not a
-  parked process. `z1 run --resume <runId>` continues it.
+  parked process. `noeros run --resume <runId>` continues it.
 - A fork records `parent_run_id` and `fork_seq`, and reads its parent's prefix
   through the chain (depth 64) rather than copying events. Fork points use the
   run's **own** sequence numbers; `run.get` and `run.subscribe` replay **merged**
@@ -179,7 +177,7 @@ open-failure contract is in [hardening.md](hardening.md#journal-open-failure).
 
 ## Branch memory
 
-`@z1/memory` turns the run tree into context: the ancestor spine (root first),
+`@noeros/memory` turns the run tree into context: the ancestor spine (root first),
 siblings forked from the same parent, this run's recent node outputs, and
 in-memory summaries. The envelope is capped (4000 characters, 8 recent nodes, 3
 ancestor nodes by default) and reaches the model as one system message headed
@@ -188,7 +186,7 @@ true. The shape and drop order are in
 [engineering.md](engineering.md#memory-envelope-and-compaction).
 
 `z1.memory.context` is a root node that produces `text` and `messages`;
-`z1 memory context <runId>` prints the same envelope for inspection. Summaries
+`noeros memory context <runId>` prints the same envelope for inspection. Summaries
 are not persisted: the journal remains the single source of truth.
 
 ## Prompt as nodes
@@ -205,7 +203,7 @@ The prompt is a graph, not a string built by the runtime.
 - `z1.prompt.context` normalises memory, tools, autonomy and graph into vars.
 
 The hash is a node output, so it is journaled with `node.completed`. The prompt
-behind a branch is reproducible from the journal. `@z1/prompt` also holds the
+behind a branch is reproducible from the journal. `@noeros/prompt` also holds the
 default sections and role presets (`DEFAULT_SECTIONS`, `ROLE_SECTIONS`); the
 agent graph passes them through `z1.prompt.section`.
 
@@ -232,7 +230,7 @@ A module is a package with a manifest, installed with an explicit grant.
 }
 ```
 
-Lifecycle: `z1 module propose <dir>` copies and hashes the directory and shows
+Lifecycle: `noeros module propose <dir>` copies and hashes the directory and shows
 what it asks for; `approve <id>[@version]` records a grant; `list` shows the
 grant, not the manifest; `rollback` returns to the previous version; `audit`
 prints the hash-chained log. **The grant is the authority**: it may approve
@@ -296,13 +294,13 @@ and never passed into a worker.
 ## Templates
 
 A template builds a graph document from parameters. `agent.loop` is built in;
-static templates are JSON files under `templatesPath` (`.z1/templates`), loaded
+static templates are JSON files under `templatesPath` (`.noeros/templates`), loaded
 lazily so a malformed file only affects template commands.
 
 ```bash
-z1 template list
-z1 run --template agent.loop --message 'hello' --model openai/gpt-4.1-mini --live --json
-z1 run --template agent.loop@1.0.0 --message 'hello'
+noeros template list
+noeros run --template agent.loop --message 'hello' --model openai/gpt-4.1-mini --live --json
+noeros run --template agent.loop@1.0.0 --message 'hello'
 ```
 
 `agent.loop` wires prompt sections → `llm.chat` → tool calls → `flow.loop` →
@@ -311,9 +309,9 @@ parameters. `--template` flags are rejected without `--template`.
 
 ## Bootstrap and config
 
-`@z1/bootstrap` is the one place a process is assembled:
+`@noeros/bootstrap` is the one place a process is assembled:
 
-- `loadRuntimeConfig()` resolves `overrides > environment > z1.config.json >
+- `loadRuntimeConfig()` resolves `overrides > environment > noeros.config.json >
   defaults` for `dbPath`, `graphsPath`, `modulesPath`, `templatesPath`, `live`,
   `useModules`, `useServiceModules`, `useMemory`, `fsMode` and `providers`.
 - `createRuntime(config)` builds the journal, provider registry, template
@@ -326,7 +324,7 @@ Environment keys include `Z1_DB`, `Z1_GRAPHS_DIR`, `Z1_MODULES_DIR`,
 
 ## Protocol and server
 
-`@z1/protocol` is the method map and event types. `@z1/server` binds a WebSocket
+`@noeros/protocol` is the method map and event types. `@noeros/server` binds a WebSocket
 endpoint and implements:
 
 ```
@@ -340,8 +338,8 @@ module.list / propose / approve / rollback / audit
 
 `run.event` carries `{ runId, seq, event }`; `run.status` carries status
 changes. Authentication is a bearer token in the query string or header; the
-server generates one when `--token` is absent. `z1 serve --json` prints
-`{ url, token, port }` and nothing else. `z1 studio` additionally serves the
+server generates one when `--token` is absent. `noeros serve --json` prints
+`{ url, token, port }` and nothing else. `noeros studio` additionally serves the
 built canvas from the same process and opens a browser unless `--no-open`.
 
 Contracts and failure modes: the method map, subscription and prune rules are in
@@ -351,25 +349,25 @@ rules in [hardening.md](hardening.md#json-rpc-frame-validation).
 
 ## Canvas
 
-`z1/apps/canvas` is a React + React Flow editor: node palette from
+`noeros/apps/canvas` is a React + React Flow editor: node palette from
 `node.list`, inspector driven by each node's config JSON Schema, autosave with
 conflict handling, run overlay, per-node run inspector (outputs, errors,
 duration, prompt hash), approval queue and branch tree with fork-from-path. It
-is served by `z1 studio` or run with `pnpm z1:canvas`.
+is served by `noeros studio` or run with `pnpm noeros:canvas`.
 
 ## CLI
 
 ```bash
-pnpm -C z1 build
-pnpm -C z1 test
-pnpm z1 run --template agent.loop --message '[[tool:echo]] hi'
-pnpm z1 run graph.json --input '{"prompt":"hi"}' --json --trace
-pnpm z1 tree
-pnpm z1 fork <runId> --at <path|seq>
-pnpm z1 memory context <runId>
-pnpm z1 module propose|approve|list|rollback|audit
-pnpm z1 serve --port 4096
-pnpm z1 studio
+pnpm -C noeros build
+pnpm -C noeros test
+pnpm noeros run --template agent.loop --message '[[tool:echo]] hi'
+pnpm noeros run graph.json --input '{"prompt":"hi"}' --json --trace
+pnpm noeros tree
+pnpm noeros fork <runId> --at <path|seq>
+pnpm noeros memory context <runId>
+pnpm noeros module propose|approve|list|rollback|audit
+pnpm noeros serve --port 4096
+pnpm noeros studio
 ```
 
 Exit codes: 0 completed, 1 failed, 2 invalid graph or usage, 3 cancelled,
@@ -379,7 +377,7 @@ events to stderr. Commands are listed with requirements and expected output in
 
 ## Tests
 
-`pnpm -C z1 test` runs the workspace suite with vitest: graph validation,
+`pnpm -C noeros test` runs the workspace suite with vitest: graph validation,
 executor semantics, cache, resume, fork, memory, prompt rendering, module store
 and grants, real worker children (including crash and timeout), provider retry
 against a local SSE server, protocol and server end to end, and the CLI. The
@@ -393,7 +391,7 @@ green claim means are in
 ## Limitations
 
 - **No concrete tools in this repository.** The SDK keeps the tools service
-  contract and brokered capabilities; the tools themselves live in `z1-tools`
+  contract and brokered capabilities; the tools themselves live in `noeros-tools`
   as `com.z1.tools`, which declares one `tools` service and no nodes. The
   built-in tool service here is still a mock.
 - **No editor integration.** The canvas and server are standalone.

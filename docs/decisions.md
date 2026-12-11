@@ -92,7 +92,7 @@ is.
 
 ## Fork DeepSeek Harness, but keep z1 in its own layer
 
-**Decided:** `z1-sdk` is derived from DeepSeek Harness (MIT), and every z1
+**Decided:** `noeros-sdk` is derived from DeepSeek Harness (MIT), and every z1
 addition lives in the `z1/` workspace. Upstream packages are not edited.
 
 **Because:** the upstream engine already provides the provider, tool and session
@@ -110,7 +110,7 @@ packages or data with manifests. The executor resolves them; the CLI does not
 import a node directly.
 
 **Because:** one extension mechanism means one grant model, one audit log and
-one install path. A provider is data in `z1.config.json`; a service is a
+one install path. A provider is data in `noeros.config.json`; a service is a
 manifest entry; a node is an export from the same package.
 
 **Cost:** indirection. A one-line change to a built-in still goes through the
@@ -156,7 +156,7 @@ child process.
 
 **Decided:** the SDK owns the tools service contract and the brokered
 capabilities; concrete tools (`read`, `write`, `shell`, `git`, `todo`) live in
-`z1-tools`.
+`noeros-tools`.
 
 **Because:** tools change faster than the engine and carry their own security
 posture. A separate repository can release on its own cadence and be approved
@@ -177,9 +177,9 @@ and a hosted one use the same code path.
 
 ## One bootstrap, one config
 
-**Decided:** `@z1/bootstrap` builds the runtime (`createRuntime`,
+**Decided:** `@noeros/bootstrap` builds the runtime (`createRuntime`,
 `loadRuntimeConfig`) and both the CLI and the server use it. Precedence is
-`overrides > environment > z1.config.json > defaults`.
+`overrides > environment > noeros.config.json > defaults`.
 
 **Because:** two processes that assemble services differently produce two
 different products. One resolver means a flag in the CLI and a config key in the

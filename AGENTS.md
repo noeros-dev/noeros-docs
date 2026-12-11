@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Working notes for anyone — person or agent — who picks up z1. Read this before
+Working notes for anyone — person or agent — who picks up Noeros. Read this before
 touching code, and update it when the state changes.
 
 The goal is that switching between agents costs nothing: the next one reads this
@@ -8,28 +8,27 @@ file and knows what is true, what is decided and what is off limits.
 
 ---
 
-## What z1 is
+## What Noeros is
 
-A code editor built from the VS Code source (MIT, via VSCodium's build patches)
-with an agent engine of its own. It is not a wrapper around a binary and not a
-plugin: the editor source is in the repository, and the engine is a graph
-runtime, not a chat loop.
+Noeros is a terminal agent with a journaled graph runtime and a separate Tool SDK.
+The earlier VS Code editor sits outside the current agent migration.
 
 Repositories, as they exist today:
 
 | Repository | Local path | Purpose |
 | --- | --- | --- |
 | `z1` | `~/Documents/z1-projects/z1` | the editor (VS Code 1.143.17502) |
-| `z1-sdk` | `~/Documents/z1-projects/z1-sdk` | the agent engine: graph runtime, CLI, server, canvas |
-| `z1-cli` | `~/Documents/z1-projects/z1-cli` | the interactive terminal agent, `chat.ts` |
-| `z1-tools` | `~/Documents/z1-projects/z1-tools` | the concrete tools: `com.z1.tools` |
-| `z1-theme` | `~/Documents/z1-projects/z1-theme` | the colour themes |
-| `z1-web` | `~/Documents/z1-projects/z1-web` | the public web search and fetch module, `com.z1.web` |
-| `z1-providers` | `~/Documents/z1-projects/z1-providers` | provider definitions |
+| `noeros-sdk` | `~/Desktop/noeros/noeros-sdk` | the agent engine: graph runtime, CLI, server, canvas |
+| `noeros-cli` | `~/Desktop/noeros/noeros-cli` | the interactive terminal agent, `chat.ts` |
+| `noeros-tool-sdk` | `~/Desktop/noeros/noeros-tool-sdk` | tool authoring, installation and QuickJS runtime |
+| `noeros-tools` | `~/Desktop/noeros/noeros-tools` | the concrete tools: `com.z1.tools` |
+| `noeros-theme` | `~/Desktop/noeros/noeros-theme` | the colour themes |
+| `noeros-web` | `~/Desktop/noeros/noeros-web` | the public web search and fetch module, `com.z1.web` |
+| `noeros-providers` | `~/Desktop/noeros/noeros-providers` | provider definitions |
 
 The editor is built from `z1`. The engine is a separate process or library
-from `z1-sdk`. The theme ships from `z1-theme` and is already vendored into the
-editor at `extensions/theme-defaults`.
+from `noeros-sdk`. The standalone theme ships from `noeros-theme`. The earlier editor has
+its own vendored copy at `extensions/theme-defaults`.
 
 The editor repository was called `z1-app` in earlier notes and paths in this
 documentation may still say so. The directory and `package.json` name is `z1`.
@@ -44,20 +43,20 @@ What is done:
 - **Engine** builds and runs the agent loop with a mock model or a live
   OpenAI-compatible provider. It has a node/graph contract, executor, SQLite
   journal with resume and fork, branch memory, prompt nodes, sandboxed modules
-  with worker services, a JSON-RPC server, a canvas and a CLI. The upstream
-  DeepSeek Harness build keeps its 10 gates. See the [SDK layout](docs/sdk.md#layout)
+  with worker services, a JSON-RPC server, a canvas and a CLI. The SDK builds
+  under `noeros/` with `pnpm build` from the repository root. See the [SDK layout](docs/sdk.md#layout)
   and [test notes](docs/engineering.md#testing-strategy).
-- **Terminal agent** (`z1-cli`) uses the tools module, loads enabled skills
-  automatically, stores transcripts in `.z1/transcripts/`, and supports
+- **Terminal agent** (`noeros-cli`) uses the tools module, loads enabled skills
+  automatically, stores transcripts in `.noeros/transcripts/`, and supports
   clipboard images and window screenshots on Windows. `browser.use` starts an
   isolated Playwright browser for the current conversation. `/reboot` reopens
-  the saved session when available. See the [terminal guide](docs/commands.md#terminal-agent-z1-cli).
-- **Tools** ships `com.z1.tools@0.5.2` as one worker-mode tools service.
+  the saved session when available. See the [terminal guide](docs/commands.md#terminal-agent-noeros-cli).
+- **Tools** ships `com.z1.tools@0.5.4` as one worker-mode tools service.
   It provides filesystem operations, shell, background tasks, Git, images,
   planning and `social.search` for public sources. See the [manifest](https://github.com/ayzitix/z1-tools/blob/defcee2/manifest.json)
   and [tool reference](https://github.com/ayzitix/z1-tools/blob/defcee2/README.md).
-- **Web tools** ships `com.z1.web@0.3.4`, which declares web search and fetch as
-  read-only workspace operations. See the [web module](https://github.com/ayzitix/z1-web/blob/e56aad0/module/index.js).
+- **Web tools** ships `com.z1.web@0.4.1` for public web fetch, Stack Exchange
+  search, and GitHub issue search. The CLI uses Phrona for general web search. See the [web module](https://github.com/ayzitix/z1-web/blob/e56aad0/module/index.js).
 - **Subagents** run and are reviewed: a parent can delegate to a child agent
   with a narrowed tool grant, and children run **in the background by default**
   (`wait: true` restores blocking). A settled child's report is delivered in an
@@ -91,28 +90,27 @@ default dark theme. `z1 Dark` was dropped.
 These are not preferences. They are what the project has decided, mostly after
 getting it wrong once.
 
-### The engine is z1-sdk
+### The engine is noeros-sdk
 
-`z1-sdk` is the active agent engine. Do not reintroduce an older runtime or
-build a second one beside it. The editor integration targets `z1-sdk` only.
+`noeros-sdk` is the active agent engine. Do not reintroduce an older runtime or
+build a second one beside it. The editor integration targets `noeros-sdk` only.
 
 ### No concrete tools in the SDK
 
-Tools live in `z1-tools`, a separate repository. The SDK owns the tools service
+Tools live in `noeros-tools`, a separate repository. The SDK owns the tools service
 contract, the module capability broker and the worker adapters — not `read`,
-`write`, `shell` or `git` implementations. Adding one to `z1-sdk` is a design
+`write`, `shell` or `git` implementations. Adding one to `noeros-sdk` is a design
 change, not a feature.
 
-### Keep the upstream gates green
+### Verify the SDK workspace
 
-`z1-sdk` is a fork. Upstream `pnpm run build` (10 gates) must stay untouched and
-pass. New code goes in `z1/` and composes upstream packages at their public
-boundary; do not edit upstream packages to make a z1 feature fit.
+Use `pnpm build` and `pnpm test` from `noeros-sdk`. The build covers the
+packages in `noeros/`. See the SDK notices for inherited provenance.
 
 ### Commit frequently
 
 Small commits at working boundaries, not one commit at the end of a session.
-`z1-sdk` moves in milestones; each task ends with a review of the diff and the
+`noeros-sdk` moves in milestones; each task ends with a review of the diff and the
 checks, and the lead commits. Uncommitted work is work the next agent has to
 rediscover.
 
@@ -142,7 +140,7 @@ produced them.
 ### Only change what you were asked to change
 
 Editing the theme means editing `z1-theme`. Editing the editor means editing
-`z1`. Editing the engine means editing `z1-sdk`. A theme cannot fix a widget
+`z1`. Editing the engine means editing `noeros-sdk`. A theme cannot fix a widget
 drawn by the editor, and an editor CSS patch is not a theme change.
 
 ### Facts over guesses
@@ -159,9 +157,9 @@ unknown, write that it is unknown. Do not fill gaps with plausible details.
 | Documentation | English, in this repository. Code comments in English. |
 | Commits | `area: summary` — e.g. `sdk: fix the fork cursor`. Lowercase after the colon. |
 | Areas | `editor`, `sdk`, `theme`, `docs`. |
-| Versioning | `z1` follows the VS Code version. `z1-sdk` is `0.x` until the editor integration lands. `z1-theme` is independent. |
+| Versioning | `z1` follows the VS Code version. `noeros-sdk` is `0.x` until the editor integration lands. `z1-theme` is independent. |
 | Theme colors | White surfaces, black accents, no hue that is not a state. See `docs/theme.md`. |
-| Generated files | `z1/packages/*/lib`, `z1/apps/*/dist` and `packages/client/src/**/generated/**` are generated. Regenerate them, never edit them. |
+| Generated files | `noeros/packages/*/lib`, `noeros/apps/*/dist` and `packages/client/src/**/generated/**` are generated. Regenerate them, never edit them. |
 | Images in docs | Generated from data by a script, never screenshots. |
 
 ---
@@ -179,22 +177,21 @@ z1/
   product.json                identity, URLs, gallery
   z1-build.sh                 the whole build
 
-z1-sdk/
-  z1/packages/node, graph, runtime    the kernel: contract, document, executor
-  z1/packages/nodes                   core, flow, llm, tool, prompt nodes
-  z1/packages/prompt                  sections, role presets, stacking, hashing
-  z1/packages/skills, session         skill discovery and filesystem transcripts
-  z1/packages/journal                 SQLite journal, forks, blobs
-  z1/packages/memory, agent           branch context; the agent loop as a graph
-  z1/packages/subagent                child agents: grant, run, budget, result
-  z1/packages/module, node-host       modules, grants, worker sandbox
-  z1/packages/provider, template, bootstrap   providers, templates, one runtime
-  z1/packages/protocol, server        JSON-RPC over WebSocket; headless server
-  z1/apps/cli, canvas                 the `z1` command and the React Flow canvas
-  z1/SPEC.md, z1/TASKS.md             contract and milestone board
-  packages/*, apps/*                  the upstream engine
+noeros-sdk/
+  noeros/packages/node, graph, runtime    the kernel: contract, document, executor
+  noeros/packages/nodes                   core, flow, llm, tool, prompt nodes
+  noeros/packages/prompt                  sections, role presets, stacking, hashing
+  noeros/packages/skills, session         skill discovery and filesystem transcripts
+  noeros/packages/journal                 SQLite journal, forks, blobs
+  noeros/packages/memory, agent           branch context; the agent loop as a graph
+  noeros/packages/subagent                child agents: grant, run, budget, result
+  noeros/packages/module, node-host       modules, grants, worker sandbox
+  noeros/packages/provider, template, bootstrap   providers, templates, one runtime
+  noeros/packages/protocol, server        JSON-RPC over WebSocket; headless server
+  noeros/apps/cli, canvas                 the `z1` command and the React Flow canvas
+  noeros/SPEC.md, noeros/TASKS.md             contract and milestone board
 
-z1-cli/
+noeros-cli/
   chat.ts                     the interactive agent: REPL, commands, pickers
   skills.ts, images.ts, reboot.ts    skill context, image handling, restart
   browser.ts, windows-browser.ps1    Playwright session and Windows window resizing
@@ -205,14 +202,14 @@ z1-cli/
   exit-policy.ts, once-policy.ts, agents-command.ts   testable pure decisions
   tests/*.test.mts            one file per behaviour, run with tsx
 
-z1-tools/
+noeros-tools/
   index.js, lib/*.js          the `tools` service: fs, search, shell, git
   manifest.json               declares services, nodes and capabilities
 
-z1-theme/
-  themes/z1-ocean.json        light: white surfaces, black accents
-  themes/z1-default.json      dark
-  themes/z1-soft.json         dark, lighter
+noeros-theme/
+  themes/noeros-ocean.json        light: white surfaces, black accents
+  themes/noeros-default.json      dark
+  themes/noeros-soft.json         dark, lighter
   script/check-colors.ts      the only gate vsce does not provide
   script/make-images.py       palette cards, generated from the JSON
 ```
@@ -241,17 +238,17 @@ Summarised here, detailed in [docs/gotchas.md](docs/gotchas.md):
 - The editor build writes `VSCode-linux-x64` **next to** the repository, not
   inside it. `z1-build.sh` moves it.
 - Checksums in `product.json` are unpadded base64.
-- `pnpm z1` runs with the workspace root as its cwd, so the CLI reads
+- `pnpm noeros` runs with the workspace root as its cwd, so the CLI reads
   `INIT_CWD`; only `run` has `--cwd`.
-- Rebuild `z1/packages/node-host/lib/worker.js` after changing the node host.
-- `z1 fork --at` counts a run's **own** sequence numbers; `run.get` replay uses
+- Rebuild `noeros/packages/node-host/lib/worker.js` after changing the node host.
+- `noeros fork --at` counts a run's **own** sequence numbers; `run.get` replay uses
   merged numbering.
 - A module grant, not its manifest, is the authority.
 - `--no-modules` disables everything; `--no-service-modules` disables services
   only.
 - A theme cannot color the watermark, the space behind modern panels, or window
   buttons. Those are editor CSS, not theme keys.
-- **Never run `git status --ignored`** in `z1-sdk`. It walks `node_modules`, hits
+- **Never run `git status --ignored`** in `noeros-sdk`. It walks `node_modules`, hits
   long paths, and holds `.git/index.lock` for minutes; it has already blocked a
   commit. Use `git status --porcelain`.
 - **On Windows a `process.kill` can lie.** SIGTERM to a detached child is often

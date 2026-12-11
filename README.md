@@ -1,24 +1,26 @@
 <div align="center">
 
-# z1 docs
+# Noeros documentation
 
-**How z1 is built, how to run it, and how to work on it without breaking it.**
+**Build and run the Noeros terminal agent, SDK, and tools.**
 
 </div>
 
-z1 is a code editor built from the VS Code source, with its own agent engine and
-its own theme. The engine is a journaled node-graph runtime.
+Noeros is a terminal agent built on a journaled node-graph runtime.
+The earlier VS Code editor and theme have their own build instructions.
 
 | Repository | What it is | Stack |
 | --- | --- | --- |
 | [z1](https://github.com/ayzitix/z1) | the editor — VS Code 1.143.1 source with z1 branding | TypeScript, Node 24, gulp |
-| [z1-sdk](https://github.com/ayzitix/z1-sdk) | the agent engine — a node-graph runtime, CLI, server and canvas | TypeScript, Node 24.9+, pnpm 11 |
-| [z1-cli](https://github.com/ayzitix/z1-cli) | interactive terminal agent with skills, sessions, images, an isolated browser and subagents | TypeScript, Node 24.9+ |
-| [z1-tools](https://github.com/ayzitix/z1-tools) | `com.z1.tools` module for filesystem, social search, shell, background tasks, Git and plans | JavaScript |
-| [z1-web](https://github.com/ayzitix/z1-web) | `com.z1.web` module for public web search and page fetching | JavaScript |
-| [z1-theme](https://github.com/ayzitix/z1-theme) | the colour themes, shipped alone so they can be installed anywhere | JSON only |
+| [noeros-sdk](https://github.com/ayzitix/z1-sdk) | the agent engine — a node-graph runtime, CLI, server and canvas | TypeScript, Node 24.9+, pnpm 11 |
+| [noeros-cli](https://github.com/ayzitix/z1-cli) | interactive terminal agent with skills, sessions, images, an isolated browser and subagents | TypeScript, Node 24.9+ |
+| [noeros-tools](https://github.com/ayzitix/z1-tools) | `com.z1.tools` module for filesystem, social search, shell, background tasks, Git and plans | JavaScript |
+| [noeros-web](https://github.com/ayzitix/z1-web) | `com.z1.web` module for public web search and page fetching | JavaScript |
+| `noeros-tool-sdk` | author, build and run custom tools in QuickJS | TypeScript, Node 20+ |
+| `noeros-providers` | provider definitions and project config installer | TypeScript, Node 22.18+ |
+| `noeros-theme` | the colour themes, shipped alone so they can be installed anywhere | JSON only |
 
-The editor integration of `z1-sdk` is planned. The canvas is currently a
+The editor integration of `noeros-sdk` is planned. The canvas is currently a
 standalone app.
 
 This repository holds the documentation for all of them. It is written for
@@ -29,7 +31,7 @@ for an agent that needs to continue the work without rediscovering it.
 
 - **[docs/commands.md](docs/commands.md)** — every command, with requirements
   and expected output. Start here if you want to build or run.
-- **[Terminal agent guide](docs/commands.md#terminal-agent-z1-cli)** — launch
+- **[Terminal agent guide](docs/commands.md#terminal-agent-noeros-cli)** — launch
   Z1, add skills, send images, and use the isolated browser or public search.
 - **[AGENTS.md](AGENTS.md)** — the ground rules: what is done, what is not, what
   not to touch, and how to hand work to the next person or agent.
@@ -49,28 +51,28 @@ for an agent that needs to continue the work without rediscovering it.
 
 ## The short version
 
+Run these commands from the directory containing the Noeros checkouts.
+
 ```bash
-# editor
-cd z1
-nvm use 24.18.0 && npm ci && ./z1-build.sh
-./z1-linux-x64/bin/z1
+pnpm --dir noeros-sdk install --frozen-lockfile
+pnpm --dir noeros-sdk build
 
-# agent engine
-cd z1-sdk
-pnpm install
-pnpm -C z1 build && pnpm -C z1 test
-pnpm z1 run --template agent.loop --message '[[tool:echo]] hi'
+npm --prefix noeros-tool-sdk ci
+npm --prefix noeros-tool-sdk run build
+npm --prefix noeros-cli ci
 
-# terminal agent
-# run from your workspace, with z1-cli as a sibling checkout
-npm --prefix ../z1-cli ci
-../z1-cli/z1
-../z1-cli/z1 --once "summarise this repo"
-
-# theme
-cd z1-theme
-bun script/check-colors.ts && npm run package
+./noeros-cli/noeros --help
+./noeros-cli/noeros tool --help
 ```
+
+On Windows use `noeros-cli\noeros.cmd`. To add a provider, run
+`node /path/to/noeros-providers/scripts/install-providers.ts --only openai`
+from the project directory. It updates `noeros.config.json` or an existing
+`z1.config.json`.
+
+The module IDs `com.z1.tools`, `com.z1.web` and `com.z1.providers` keep existing
+installations compatible. See the [editor](docs/editor.md) and [theme](docs/theme.md)
+guides for the earlier editor setup.
 
 ## Status
 

@@ -1,16 +1,15 @@
 # Theme
 
-The theme lives in its own repository and is vendored into the editor, where it
-is the default. This page records the rules it follows, so a future change does
-not undo them.
+Noeros Theme is a standalone extension. The earlier editor vendors a copy
+under the original Z1 names.
 
 ## The three themes
 
 | Theme | Type | Editor background | Accent |
 | --- | --- | --- | --- |
-| `z1 Ocean` | light (`uiTheme: vs`) | `#FFFFFF` | black |
-| `z1 Default` | dark | `#1A1A1A` | white |
-| `z1 Soft` | dark | `#242424` | white |
+| `Noeros Ocean` | light (`uiTheme: vs`) | `#FFFFFF` | black |
+| `Noeros Default` | dark | `#1A1A1A` | white |
+| `Noeros Soft` | dark | `#242424` | white |
 
 `z1 Default` is the editor's default dark theme and `z1 Ocean` its default light
 theme, both set as constants in `workbenchThemeService.ts`. Neither is a setting a
